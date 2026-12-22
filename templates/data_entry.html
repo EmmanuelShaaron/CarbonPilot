@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-container">
+
+    <h1>Carbon Emission Data Entry</h1>
+
+    <form method="POST">
+
+        <label>Emission Source</label>
+        <input type="text" name="source"
+               placeholder="Electricity, Fuel, Transport"
+               required>
+
+        <label>Emission Category</label>
+        <select name="category" required>
+            <option value="Scope 1">Scope 1</option>
+            <option value="Scope 2">Scope 2</option>
+            <option value="Scope 3">Scope 3</option>
+        </select>
+
+        <label>Quantity</label>
+        <input type="number" name="quantity"
+               min="0.01" step="any" required>
+
+        <label>Emission Factor</label>
+        <input type="number" name="emission_factor"
+               min="0" step="any" required>
+
+        <button type="submit">Save Emission Data</button>
+
+    </form>
+
+    <p>Emission = Quantity × Emission Factor</p>
+
+</section>
+
+{% endblock %}

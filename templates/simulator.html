@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="form-container">
+
+    <h1>Carbon Reduction Simulator</h1>
+
+    <p>Calculate your potential carbon emission savings.</p>
+
+    <form method="POST">
+
+        <label>Quantity</label>
+        <input type="number" name="quantity"
+               min="0" step="any" required>
+
+        <label>Emission Factor</label>
+        <input type="number" name="factor"
+               min="0" step="any" required>
+
+        <label>Reduction Percentage (%)</label>
+        <input type="number" name="reduction"
+               min="0" max="100" step="any" required>
+
+        <button type="submit">Calculate</button>
+
+    </form>
+
+    {% if result %}
+
+    <div class="dashboard-card">
+
+        <h2>Simulation Results</h2>
+
+        <p>Original Emissions: {{ result.original }} kg CO2e</p>
+
+        <p>Reduced Emissions: {{ result.reduced }} kg CO2e</p>
+
+        <h3>Carbon Saved: {{ result.saved }} kg CO2e</h3>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
