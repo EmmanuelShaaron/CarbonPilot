@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="records-container">
+
+    <h1>Emission Records</h1>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Emission Source</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Emission Factor</th>
+                <th>Total Emission</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for record in records %}
+
+            <tr>
+                <td>{{ record.id }}</td>
+                <td>{{ record.source }}</td>
+                <td>{{ record.category }}</td>
+                <td>{{ record.quantity }}</td>
+                <td>{{ record.emission_factor }}</td>
+                <td>{{ record.total_emission }}</td>
+                <td>{{ record.date }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7">No emission records available.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

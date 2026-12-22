@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h1>CarbonPilot Dashboard</h1>
+    <p>Monitor your company's carbon emissions.</p>
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Total Emissions</h3>
+            <h2>{{ total_emissions }} kg CO2e</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Products</h3>
+            <h2>{{ products }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Emission Records</h3>
+            <h2>{{ emission_count }}</h2>
+        </div>
+
+    </div>
+
+    <div class="dashboard-actions">
+
+        <a href="{{ url_for('emission_entry') }}">
+            Add Emission
+        </a>
+
+        <a href="{{ url_for('emission_records') }}">
+            View Records
+        </a>
+
+        <a href="{{ url_for('products') }}">
+            Manage Products
+        </a>
+
+        <a href="{{ url_for('simulator') }}">
+            Carbon Simulator
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

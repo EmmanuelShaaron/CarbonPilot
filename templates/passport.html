@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="passport-container">
+
+    <h1>Company Carbon Passport</h1>
+
+    <p>Track your company's carbon footprint.</p>
+
+    <div class="dashboard-card">
+
+        <h2>Total Carbon Emissions</h2>
+
+        <h1>{{ total|default(0) }} kg CO2e</h1>
+
+        <p>Based on recorded emission data.</p>
+
+    </div>
+
+    <p>
+        This passport displays the carbon emissions
+        recorded by your company in CarbonPilot.
+    </p>
+
+</div>
+
+{% endblock %}

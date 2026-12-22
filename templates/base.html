@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CarbonPilot | Carbon Intelligence{% endblock %}</title>
+
+    <meta name="description"
+          content="CarbonPilot helps MSME manufacturers understand, track and manage selected factory carbon emissions.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    {% block navigation %}
+    <header class="site-header">
+        <div class="nav-container">
+
+            <a href="/" class="brand">
+                <span class="brand-mark">
+                    <i class="brand-leaf"></i>
+                </span>
+                <span>Carbon<span class="brand-light">Pilot</span></span>
+            </a>
+
+            <nav class="desktop-nav" id="mainNav">
+                <a href="/#how-it-works">How it works</a>
+                <a href="/#features">Features</a>
+                <a href="/#about">About</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login" class="nav-login">Log in</a>
+                <a href="/register" class="btn btn-primary nav-cta">
+                    Get started <span>↗</span>
+                </a>
+            </div>
+
+            <button class="mobile-menu-button"
+                    id="mobileMenuButton"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false">
+                ☰
+            </button>
+
+        </div>
+    </header>
+    {% endblock %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="site-footer">
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="/" class="brand footer-logo">
+                    <span class="brand-mark">
+                        <i class="brand-leaf"></i>
+                    </span>
+                    <span>Carbon<span class="brand-light">Pilot</span></span>
+                </a>
+
+                <p>
+                    Making carbon intelligence more accessible
+                    for manufacturing businesses.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Explore</h4>
+                <a href="/#features">Features</a>
+                <a href="/#how-it-works">How it works</a>
+                <a href="/#about">About us</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>Platform</h4>
+                <a href="/login">Sign in</a>
+                <a href="/register">Create account</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 CarbonPilot. All rights reserved.</span>
+            <span>Built for smarter manufacturing decisions.</span>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
