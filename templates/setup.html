@@ -1,20 +1,22 @@
 
 {% extends "base.html" %}
 
+{% block title %}Company Setup | CarbonPilot{% endblock %}
+
 {% block content %}
 
-<div class="form-container">
+<section class="form-container">
 
-    <h2>Set Up Your Company</h2>
+    <h1>Set Up Your Company</h1>
 
-    <p>Enter your company details to get started with CarbonPilot.</p>
+    <p>Tell us a little about your manufacturing business.</p>
 
-    <form method="POST">
+    <form method="POST" action="{{ url_for('app_routes.setup') }}">
 
         <label>Company Name</label>
         <input
             type="text"
-            name="name"
+            name="company_name"
             placeholder="Enter company name"
             required
         >
@@ -23,7 +25,7 @@
         <input
             type="text"
             name="industry"
-            placeholder="Manufacturing, IT, etc."
+            placeholder="e.g. Textiles, Food Processing, Engineering"
             required
         >
 
@@ -43,12 +45,10 @@
             required
         >
 
-        <button type="submit">
-            Save Company Details
-        </button>
+        <button type="submit">Save Company Details</button>
 
     </form>
 
-</div>
+</section>
 
 {% endblock %}

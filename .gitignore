@@ -1,0 +1,19 @@
+# Environment variables and secrets
+.env
+
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# SQLite database
+instance/*.db
+
+# Pytest cache
+.pytest_cache/
+
+# IDE settings
+.vscode/
+

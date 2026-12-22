@@ -1,47 +1,288 @@
+
 {% extends "base.html" %}
+
+{% block title %}Carbon Simulator | CarbonPilot{% endblock %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
 
-<section class="form-container">
+<div class="app-layout">
 
-    <h1>Carbon Reduction Simulator</h1>
+    <aside class="app-sidebar">
 
-    <p>Calculate your potential carbon emission savings.</p>
+        <a href="{{ url_for('app_routes.dashboard') }}" class="app-brand">
+            <span class="brand-mark">C</span>
+            <span>CarbonPilot</span>
+        </a>
 
-    <form method="POST">
+        <div class="sidebar-caption">WORKSPACE</div>
 
-        <label>Quantity</label>
-        <input type="number" name="quantity"
-               min="0" step="any" required>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('app_routes.dashboard') }}" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
 
-        <label>Emission Factor</label>
-        <input type="number" name="factor"
-               min="0" step="any" required>
+            <a href="{{ url_for('app_routes.data_entry') }}" class="sidebar-link">
+                <span>＋</span> Add Monthly Data
+            </a>
 
-        <label>Reduction Percentage (%)</label>
-        <input type="number" name="reduction"
-               min="0" max="100" step="any" required>
+            <a href="{{ url_for('app_routes.records') }}" class="sidebar-link">
+                <span>▤</span> Emissions Records
+            </a>
 
-        <button type="submit">Calculate</button>
+            <a href="{{ url_for('app_routes.simulator') }}" class="sidebar-link active">
+                <span>◈</span> Carbon Simulator
+            </a>
 
-    </form>
+            <a href="{{ url_for('app_routes.passport') }}" class="sidebar-link">
+                <span>▣</span> Carbon Passport
+            </a>
+        </nav>
 
-    {% if result %}
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <span>✳</span>
+                <div>
+                    <strong>Carbon clarity</strong>
+                    <small>Make better decisions.</small>
+                </div>
+            </div>
 
-    <div class="dashboard-card">
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="sidebar-logout">
+                    ↗ &nbsp; Sign out
+                </button>
+            </form>
+        </div>
 
-        <h2>Simulation Results</h2>
+    </aside>
 
-        <p>Original Emissions: {{ result.original }} kg CO2e</p>
+    <main class="dashboard-main">
 
-        <p>Reduced Emissions: {{ result.reduced }} kg CO2e</p>
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-label">WORKSPACE / CARBON SIMULATOR</span>
+            </div>
 
-        <h3>Carbon Saved: {{ result.saved }} kg CO2e</h3>
+            <div class="topbar-user">
+                <span class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </span>
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </div>
+        </header>
 
-    </div>
+        <div class="dashboard-content simulator-content">
 
-    {% endif %}
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">WHAT-IF ANALYSIS</span>
+                    <h1>Carbon reduction simulator</h1>
+                    <p>
+                        Explore how reducing your factory's energy
+                        consumption could lower its estimated emissions.
+                    </p>
+                </div>
 
-</section>
+                <div class="simulator-status">
+                    <span></span> Scenario planning
+                </div>
+            </div>
+
+            <section class="simulator-intro">
+                <div class="simulator-intro-symbol">◈</div>
+
+                <div>
+                    <strong>Make your next energy decision with clarity.</strong>
+                    <p>
+                        Adjust the reduction percentages below to explore
+                        a hypothetical improvement in electricity and
+                        diesel consumption.
+                    </p>
+                </div>
+            </section>
+
+            <div class="simulator-layout">
+
+                <section class="simulator-input-panel">
+
+                    <div class="simulator-panel-heading">
+                        <div>
+                            <span class="page-eyebrow">SCENARIO SETTINGS</span>
+                            <h2>Set your reduction targets</h2>
+                            <p>Enter the percentage reduction you want to explore.</p>
+                        </div>
+                    </div>
+
+                    <form method="POST"
+                          action="{{ url_for('app_routes.simulator') }}"
+                          class="simulator-form">
+
+                        <div class="simulator-input-card">
+
+                            <div class="simulator-source-heading">
+                                <div class="simulator-source-icon electricity-source">
+                                    ϟ
+                                </div>
+
+                                <div>
+                                    <h3>Electricity</h3>
+                                    <p>Purchased electricity consumption</p>
+                                </div>
+                            </div>
+
+                            <label for="electricity_reduction">
+                                Electricity reduction
+                            </label>
+
+                            <div class="simulator-input-with-unit">
+                                <input
+                                    type="number"
+                                    id="electricity_reduction"
+                                    name="electricity_reduction"
+                                    min="0"
+                                    max="100"
+                                    step="any"
+                                    value="{{ request.form.get('electricity_reduction', 0) }}"
+                                    required
+                                >
+                                <span>%</span>
+                            </div>
+
+                            <small>
+                                Example: Enter 10 to simulate a 10% reduction.
+                            </small>
+
+                        </div>
+
+                        <div class="simulator-input-card">
+
+                            <div class="simulator-source-heading">
+                                <div class="simulator-source-icon diesel-source">
+                                    ◉
+                                </div>
+
+                                <div>
+                                    <h3>Diesel</h3>
+                                    <p>On-site diesel fuel consumption</p>
+                                </div>
+                            </div>
+
+                            <label for="diesel_reduction">
+                                Diesel reduction
+                            </label>
+
+                            <div class="simulator-input-with-unit">
+                                <input
+                                    type="number"
+                                    id="diesel_reduction"
+                                    name="diesel_reduction"
+                                    min="0"
+                                    max="100"
+                                    step="any"
+                                    value="{{ request.form.get('diesel_reduction', 0) }}"
+                                    required
+                                >
+                                <span>%</span>
+                            </div>
+
+                            <small>
+                                Example: Enter 15 to simulate a 15% reduction.
+                            </small>
+
+                        </div>
+
+                        <div class="simulator-form-note">
+                            <span>ⓘ</span>
+                            <p>
+                                These are hypothetical reduction targets.
+                                They do not change your saved monthly records.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="simulator-calculate-button">
+                            Calculate potential savings <span>↗</span>
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <section class="simulator-result-panel">
+
+                    <div class="simulator-result-heading">
+                        <span class="page-eyebrow">YOUR ANALYSIS</span>
+                        <h2>Simulation results</h2>
+                        <p>Your projected emissions after the selected reductions.</p>
+                    </div>
+
+                    {% if result %}
+
+                    <div class="simulation-results">
+
+                        <div class="simulation-result-card">
+                            <span>ORIGINAL EMISSIONS</span>
+                            <strong>{{ result.original }}</strong>
+                            <small>kg CO₂e</small>
+                        </div>
+
+                        <div class="simulation-result-arrow">↓</div>
+
+                        <div class="simulation-result-card projected-result">
+                            <span>PROJECTED EMISSIONS</span>
+                            <strong>{{ result.reduced }}</strong>
+                            <small>kg CO₂e</small>
+                        </div>
+
+                        <div class="simulation-savings-card">
+                            <span>✳</span>
+                            <div>
+                                <small>POTENTIAL CARBON SAVINGS</small>
+                                <strong>{{ result.saved }} kg CO₂e</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="simulator-empty-state">
+                        <div class="simulator-empty-icon">◈</div>
+
+                        <h3>Your results will appear here</h3>
+
+                        <p>
+                            Set your electricity and diesel reduction
+                            targets, then calculate to see your
+                            projected carbon savings.
+                        </p>
+
+                        <div class="simulator-empty-line"></div>
+
+                        <small>READY FOR SCENARIO ANALYSIS</small>
+                    </div>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+
+            <div class="simulator-disclaimer">
+                <span>ⓘ</span>
+                <p>
+                    Simulation results are estimates based on the available
+                    energy data and selected reduction percentages. They
+                    represent hypothetical scenarios, not guaranteed savings.
+                </p>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
 
 {% endblock %}
