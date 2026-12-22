@@ -1,39 +1,266 @@
+
 {% extends "base.html" %}
+
+{% block title %}Add Monthly Data | CarbonPilot{% endblock %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
 
-<section class="form-container">
+<div class="app-layout">
 
-    <h1>Carbon Emission Data Entry</h1>
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
 
-    <form method="POST">
+        <a href="{{ url_for('app_routes.dashboard') }}" class="app-brand">
+            <span class="brand-mark">C</span>
+            <span>CarbonPilot</span>
+        </a>
 
-        <label>Emission Source</label>
-        <input type="text" name="source"
-               placeholder="Electricity, Fuel, Transport"
-               required>
+        <div class="sidebar-caption">WORKSPACE</div>
 
-        <label>Emission Category</label>
-        <select name="category" required>
-            <option value="Scope 1">Scope 1</option>
-            <option value="Scope 2">Scope 2</option>
-            <option value="Scope 3">Scope 3</option>
-        </select>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('app_routes.dashboard') }}" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
 
-        <label>Quantity</label>
-        <input type="number" name="quantity"
-               min="0.01" step="any" required>
+            <a href="{{ url_for('app_routes.data_entry') }}" class="sidebar-link active">
+                <span>＋</span> Add Monthly Data
+            </a>
 
-        <label>Emission Factor</label>
-        <input type="number" name="emission_factor"
-               min="0" step="any" required>
+            <a href="{{ url_for('app_routes.records') }}" class="sidebar-link">
+                <span>▤</span> Emissions Records
+            </a>
 
-        <button type="submit">Save Emission Data</button>
+            <a href="{{ url_for('app_routes.simulator') }}" class="sidebar-link">
+                <span>◈</span> Carbon Simulator
+            </a>
 
-    </form>
+            <a href="{{ url_for('app_routes.passport') }}" class="sidebar-link">
+                <span>▣</span> Carbon Passport
+            </a>
+        </nav>
 
-    <p>Emission = Quantity × Emission Factor</p>
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <span>✳</span>
+                <div>
+                    <strong>Carbon clarity</strong>
+                    <small>Make better decisions.</small>
+                </div>
+            </div>
 
-</section>
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="sidebar-logout">
+                    ↗ &nbsp; Sign out
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-label">WORKSPACE / DATA ENTRY</span>
+            </div>
+
+            <div class="topbar-user">
+                <span class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </span>
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </div>
+        </header>
+
+        <div class="dashboard-content data-entry-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">MEASUREMENT</span>
+                    <h1>Add monthly factory data</h1>
+                    <p>
+                        Record your factory's energy consumption to understand
+                        its estimated operational carbon footprint.
+                    </p>
+                </div>
+
+                <div class="entry-status">
+                    <span class="status-indicator"></span>
+                    Manual data entry
+                </div>
+            </div>
+
+            <!-- INTRODUCTION STRIP -->
+            <section class="entry-intro">
+                <div class="entry-intro-icon">◈</div>
+                <div>
+                    <strong>Start with the information you already have.</strong>
+                    <p>
+                        Use your monthly electricity bills and diesel usage
+                        records. Enter the figures for one reporting month.
+                    </p>
+                </div>
+            </section>
+
+            <!-- FORM -->
+            <form method="POST"
+                  action="{{ url_for('app_routes.data_entry') }}"
+                  class="monthly-data-form">
+
+                <div class="form-section-heading">
+                    <div class="form-section-number">01</div>
+                    <div>
+                        <h2>Reporting period</h2>
+                        <p>Choose the month for which you are recording data.</p>
+                    </div>
+                </div>
+
+                <div class="form-fields-grid">
+
+                    <div class="form-field">
+                        <label for="report_month">Reporting month</label>
+
+                        <select name="report_month" id="report_month" required>
+                            <option value="">Select month</option>
+                            {% for month in range(1, 13) %}
+                                <option value="{{ month }}">
+                                    {{ ["January", "February", "March", "April",
+                                    "May", "June", "July", "August",
+                                    "September", "October", "November",
+                                    "December"][month-1] }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="report_year">Reporting year</label>
+
+                        <input
+                            type="number"
+                            id="report_year"
+                            name="report_year"
+                            min="2020"
+                            max="2100"
+                            placeholder="e.g. 2026"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="form-section-heading">
+                    <div class="form-section-number">02</div>
+                    <div>
+                        <h2>Factory energy consumption</h2>
+                        <p>Enter the total energy consumed during this month.</p>
+                    </div>
+                </div>
+
+                <div class="energy-input-grid">
+
+                    <div class="energy-input-card electricity-card">
+
+                        <div class="energy-card-top">
+                            <div class="energy-icon">ϟ</div>
+                            <span class="energy-type">ENERGY SOURCE 01</span>
+                        </div>
+
+                        <h3>Electricity</h3>
+                        <p>Purchased electricity used by your factory.</p>
+
+                        <label for="electricity_kwh">
+                            Monthly consumption
+                        </label>
+
+                        <div class="input-with-unit">
+                            <input
+                                type="number"
+                                id="electricity_kwh"
+                                name="electricity_kwh"
+                                min="0"
+                                step="any"
+                                placeholder="0"
+                                required
+                            >
+                            <span>kWh</span>
+                        </div>
+
+                        <small>Unit: kilowatt-hours (kWh)</small>
+
+                    </div>
+
+                    <div class="energy-input-card diesel-card">
+
+                        <div class="energy-card-top">
+                            <div class="energy-icon">◉</div>
+                            <span class="energy-type">ENERGY SOURCE 02</span>
+                        </div>
+
+                        <h3>Diesel</h3>
+                        <p>Diesel fuel consumed by on-site equipment.</p>
+
+                        <label for="diesel_litres">
+                            Monthly consumption
+                        </label>
+
+                        <div class="input-with-unit">
+                            <input
+                                type="number"
+                                id="diesel_litres"
+                                name="diesel_litres"
+                                min="0"
+                                step="any"
+                                placeholder="0"
+                                required
+                            >
+                            <span>Litres</span>
+                        </div>
+
+                        <small>Unit: litres of diesel</small>
+
+                    </div>
+
+                </div>
+
+                <div class="form-note">
+                    <span>ⓘ</span>
+                    <p>
+                        Enter actual consumption figures from your records.
+                        CarbonPilot will use these values to estimate selected
+                        operational emissions.
+                    </p>
+                </div>
+
+                <div class="form-submit-area">
+                    <a href="{{ url_for('app_routes.dashboard') }}"
+                       class="form-cancel-link">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="save-data-button">
+                        Save monthly data <span>↗</span>
+                    </button>
+                </div>
+
+            </form>
+
+            <p class="data-entry-disclaimer">
+                CarbonPilot estimates selected emissions from electricity
+                and on-site diesel. Results are calculation-based estimates,
+                not independently verified measurements.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
 
 {% endblock %}

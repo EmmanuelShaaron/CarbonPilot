@@ -1,50 +1,245 @@
 {% extends "base.html" %}
 
+{% block title %}Dashboard | CarbonPilot{% endblock %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
+
 {% block content %}
 
-<div class="dashboard-container">
+<div class="app-layout">
 
-    <h1>CarbonPilot Dashboard</h1>
-    <p>Monitor your company's carbon emissions.</p>
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar">
 
-    <div class="dashboard-cards">
+        <a href="/dashboard" class="app-brand">
+            <span class="brand-mark">
+                <i class="brand-leaf"></i>
+            </span>
+            <span>Carbon<span class="brand-light">Pilot</span></span>
+        </a>
 
-        <div class="dashboard-card">
-            <h3>Total Emissions</h3>
-            <h2>{{ total_emissions }} kg CO2e</h2>
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="sidebar-link active">
+                <span>◫</span> Overview
+            </a>
+
+            <a href="/data-entry" class="sidebar-link">
+                <span>＋</span> Add monthly data
+            </a>
+
+            <a href="/records" class="sidebar-link">
+                <span>▤</span> Emission records
+            </a>
+
+            <a href="/simulator" class="sidebar-link">
+                <span>◉</span> Carbon simulator
+            </a>
+
+            <a href="/passport" class="sidebar-link">
+                <span>◇</span> Carbon passport
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <span class="help-icon">i</span>
+                <div>
+                    <strong>Need help?</strong>
+                    <p>Understand your carbon data.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="/logout">
+                <button type="submit" class="sidebar-logout">
+                    <span>↪</span> Log out
+                </button>
+            </form>
         </div>
 
-        <div class="dashboard-card">
-            <h3>Total Products</h3>
-            <h2>{{ products }}</h2>
-        </div>
+    </aside>
 
-        <div class="dashboard-card">
-            <h3>Emission Records</h3>
-            <h2>{{ emission_count }}</h2>
-        </div>
 
-    </div>
+    <!-- MAIN WORKSPACE -->
+    <main class="dashboard-main">
 
-    <div class="dashboard-actions">
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-caption">CARBON INTELLIGENCE / OVERVIEW</span>
+                <h2>Dashboard</h2>
+            </div>
 
-        <a href="{{ url_for('emission_entry') }}">
-            Add Emission
-        </a>
+            <div class="dashboard-user">
+                <div class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </div>
+                <div>
+                    <strong>{{ session.get('user_name', 'User') }}</strong>
+                    <span>Workspace account</span>
+                </div>
+            </div>
+        </header>
 
-        <a href="{{ url_for('emission_records') }}">
-            View Records
-        </a>
 
-        <a href="{{ url_for('products') }}">
-            Manage Products
-        </a>
+        <section class="dashboard-content">
 
-        <a href="{{ url_for('simulator') }}">
-            Carbon Simulator
-        </a>
+            <div class="dashboard-welcome">
+                <div>
+                    <span class="dashboard-eyebrow">YOUR WORKSPACE</span>
+                    <h1>Good to see you, {{ session.get('user_name', 'there') }}.</h1>
+                    <p>
+                        Here's an overview of your factory's recorded
+                        operational emissions.
+                    </p>
+                </div>
 
-    </div>
+                <a href="/data-entry" class="dashboard-primary-btn">
+                    <span>＋</span> Add monthly data
+                </a>
+            </div>
+
+
+            <!-- SUMMARY CARDS -->
+            <section class="metrics-grid">
+
+                <article class="metric-card metric-highlight">
+                    <div class="metric-top">
+                        <span>Total recorded emissions</span>
+                        <span class="metric-icon">◉</span>
+                    </div>
+
+                    <h2>{{ "%.2f"|format(total_emissions|default(0)) }}</h2>
+                    <div class="metric-bottom">
+                        <span>kg CO₂</span>
+                        <span>Electricity + diesel</span>
+                    </div>
+                </article>
+
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>Products tracked</span>
+                        <span class="metric-icon">▦</span>
+                    </div>
+
+                    <h2>{{ products|default(0) }}</h2>
+                    <div class="metric-bottom">
+                        <span>Products in your workspace</span>
+                    </div>
+                </article>
+
+
+                <article class="metric-card">
+                    <div class="metric-top">
+                        <span>Reporting periods</span>
+                        <span class="metric-icon">▤</span>
+                    </div>
+
+                    <h2>{{ emission_count|default(0) }}</h2>
+                    <div class="metric-bottom">
+                        <span>Monthly records saved</span>
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- LOWER CONTENT -->
+            <section class="dashboard-lower">
+
+                <article class="dashboard-panel activity-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="panel-kicker">YOUR DATA</span>
+                            <h3>Emission activity</h3>
+                        </div>
+
+                        <a href="/records" class="panel-link">View records ↗</a>
+                    </div>
+
+                    {% if emission_count|default(0) > 0 %}
+
+                        <div class="activity-summary">
+                            <div class="activity-symbol">◉</div>
+                            <div>
+                                <strong>Your reporting data is ready.</strong>
+                                <p>
+                                    You have {{ emission_count }} reporting
+                                    period(s) recorded. Open your records
+                                    to review the details.
+                                </p>
+                            </div>
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty-state">
+                            <div class="empty-icon">▤</div>
+                            <h4>No emission records yet</h4>
+                            <p>
+                                Start by recording your factory's monthly
+                                electricity and diesel consumption.
+                            </p>
+                            <a href="/data-entry" class="empty-action">
+                                Record your first month ↗
+                            </a>
+                        </div>
+
+                    {% endif %}
+                </article>
+
+
+                <article class="dashboard-panel quick-panel">
+                    <span class="panel-kicker">GET STARTED</span>
+                    <h3>Explore CarbonPilot</h3>
+                    <p class="quick-description">
+                        Turn factory consumption data into useful
+                        operational insights.
+                    </p>
+
+                    <a href="/data-entry" class="quick-action">
+                        <span class="quick-action-icon">＋</span>
+                        <span>
+                            <strong>Record factory data</strong>
+                            <small>Enter monthly energy consumption</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="/simulator" class="quick-action">
+                        <span class="quick-action-icon">◉</span>
+                        <span>
+                            <strong>Explore the simulator</strong>
+                            <small>Model potential energy reductions</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                    <a href="/passport" class="quick-action">
+                        <span class="quick-action-icon">◇</span>
+                        <span>
+                            <strong>Digital Carbon Passport</strong>
+                            <small>Prepare a shareable carbon summary</small>
+                        </span>
+                        <span class="quick-arrow">↗</span>
+                    </a>
+
+                </article>
+
+            </section>
+
+
+            <div class="dashboard-disclaimer">
+                <span>ⓘ</span>
+                CarbonPilot provides estimates based on the operational
+                data entered by your business. Results are not independently verified.
+            </div>
+
+        </section>
+
+    </main>
 
 </div>
 

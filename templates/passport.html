@@ -1,27 +1,217 @@
+
 {% extends "base.html" %}
+
+{% block title %}Digital Carbon Passport | CarbonPilot{% endblock %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
 
-<div class="passport-container">
+<div class="app-layout">
 
-    <h1>Company Carbon Passport</h1>
+    <aside class="app-sidebar">
 
-    <p>Track your company's carbon footprint.</p>
+        <a href="{{ url_for('app_routes.dashboard') }}" class="app-brand">
+            <span class="brand-mark">C</span>
+            <span>CarbonPilot</span>
+        </a>
 
-    <div class="dashboard-card">
+        <div class="sidebar-caption">WORKSPACE</div>
 
-        <h2>Total Carbon Emissions</h2>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('app_routes.dashboard') }}" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
 
-        <h1>{{ total|default(0) }} kg CO2e</h1>
+            <a href="{{ url_for('app_routes.data_entry') }}" class="sidebar-link">
+                <span>＋</span> Add Monthly Data
+            </a>
 
-        <p>Based on recorded emission data.</p>
+            <a href="{{ url_for('app_routes.records') }}" class="sidebar-link">
+                <span>▤</span> Emissions Records
+            </a>
 
-    </div>
+            <a href="{{ url_for('app_routes.simulator') }}" class="sidebar-link">
+                <span>◈</span> Carbon Simulator
+            </a>
 
-    <p>
-        This passport displays the carbon emissions
-        recorded by your company in CarbonPilot.
-    </p>
+            <a href="{{ url_for('app_routes.passport') }}" class="sidebar-link active">
+                <span>▣</span> Carbon Passport
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <span>✳</span>
+                <div>
+                    <strong>Carbon clarity</strong>
+                    <small>Make better decisions.</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="sidebar-logout">
+                    ↗ &nbsp; Sign out
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-label">WORKSPACE / CARBON PASSPORT</span>
+            </div>
+
+            <div class="topbar-user">
+                <span class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </span>
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </div>
+        </header>
+
+        <div class="dashboard-content passport-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">COMPANY TRANSPARENCY</span>
+                    <h1>Digital Carbon Passport</h1>
+                    <p>
+                        A consolidated view of your company's selected
+                        operational emissions information.
+                    </p>
+                </div>
+
+                <div class="passport-status">
+                    <span></span> Carbon overview
+                </div>
+            </div>
+
+            <section class="passport-hero">
+
+                <div class="passport-hero-top">
+                    <div class="passport-brand">
+                        <span class="passport-brand-mark">C</span>
+                        <div>
+                            <strong>CarbonPilot</strong>
+                            <small>DIGITAL CARBON PASSPORT</small>
+                        </div>
+                    </div>
+
+                    <span class="passport-document-label">
+                        EMISSIONS SUMMARY
+                    </span>
+                </div>
+
+                <div class="passport-hero-main">
+
+                    <div class="passport-hero-copy">
+                        <span class="passport-overline">
+                            OPERATIONAL CARBON FOOTPRINT
+                        </span>
+
+                        <h2>Understand your impact.<br>
+                            Move towards better decisions.</h2>
+
+                        <p>
+                            A snapshot of estimated emissions calculated
+                            from your recorded factory energy consumption.
+                        </p>
+                    </div>
+
+                    <div class="passport-emissions-display">
+                        <span>TOTAL ESTIMATED EMISSIONS</span>
+
+                        <strong>{{ total|default(0) }}</strong>
+
+                        <small>kg CO₂e</small>
+                    </div>
+
+                </div>
+
+                <div class="passport-hero-bottom">
+                    <span>MEASURED WITH CARBONPILOT</span>
+                    <span>MEASURE · UNDERSTAND · IMPROVE</span>
+                </div>
+
+            </section>
+
+            <div class="passport-section-heading">
+                <div>
+                    <span class="page-eyebrow">ABOUT THIS PASSPORT</span>
+                    <h2>What this summary represents</h2>
+                </div>
+            </div>
+
+            <div class="passport-info-grid">
+
+                <section class="passport-info-card">
+                    <div class="passport-info-icon">ϟ</div>
+                    <h3>Energy-based emissions</h3>
+                    <p>
+                        The estimate is based on recorded electricity
+                        consumption and on-site diesel usage.
+                    </p>
+                </section>
+
+                <section class="passport-info-card">
+                    <div class="passport-info-icon">▤</div>
+                    <h3>Recorded company data</h3>
+                    <p>
+                        Information is derived from the monthly
+                        consumption data submitted through CarbonPilot.
+                    </p>
+                </section>
+
+                <section class="passport-info-card">
+                    <div class="passport-info-icon">◈</div>
+                    <h3>Decision support</h3>
+                    <p>
+                        The summary helps businesses understand their
+                        selected operational emissions and explore
+                        improvement opportunities.
+                    </p>
+                </section>
+
+            </div>
+
+            <section class="passport-transparency">
+
+                <div class="transparency-icon">ⓘ</div>
+
+                <div>
+                    <span class="page-eyebrow">IMPORTANT DISCLOSURE</span>
+
+                    <h3>Transparency and calculation methodology</h3>
+
+                    <p>
+                        This Carbon Passport presents selected operational
+                        emissions estimates calculated from company-provided
+                        electricity and diesel consumption data.
+                    </p>
+
+                    <p>
+                        The information is self-reported and
+                        calculation-based. It has not been independently
+                        audited, verified or certified by CarbonPilot
+                        or any external organisation.
+                    </p>
+                </div>
+
+            </section>
+
+            <div class="passport-footer-note">
+                <span>CARBONPILOT</span>
+                <p>Carbon clarity for better manufacturing decisions.</p>
+            </div>
+
+        </div>
+
+    </main>
 
 </div>
 

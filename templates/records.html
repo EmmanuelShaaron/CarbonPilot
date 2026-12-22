@@ -1,50 +1,218 @@
+
 {% extends "base.html" %}
+
+{% block title %}Emissions Records | CarbonPilot{% endblock %}
+
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
 
-<div class="records-container">
+<div class="app-layout">
 
-    <h1>Emission Records</h1>
+    <aside class="app-sidebar">
 
-    <table>
+        <a href="{{ url_for('app_routes.dashboard') }}" class="app-brand">
+            <span class="brand-mark">C</span>
+            <span>CarbonPilot</span>
+        </a>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Emission Source</th>
-                <th>Category</th>
-                <th>Quantity</th>
-                <th>Emission Factor</th>
-                <th>Total Emission</th>
-                <th>Date</th>
-            </tr>
-        </thead>
+        <div class="sidebar-caption">WORKSPACE</div>
 
-        <tbody>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('app_routes.dashboard') }}" class="sidebar-link">
+                <span>▦</span> Overview
+            </a>
 
-            {% for record in records %}
+            <a href="{{ url_for('app_routes.data_entry') }}" class="sidebar-link">
+                <span>＋</span> Add Monthly Data
+            </a>
 
-            <tr>
-                <td>{{ record.id }}</td>
-                <td>{{ record.source }}</td>
-                <td>{{ record.category }}</td>
-                <td>{{ record.quantity }}</td>
-                <td>{{ record.emission_factor }}</td>
-                <td>{{ record.total_emission }}</td>
-                <td>{{ record.date }}</td>
-            </tr>
+            <a href="{{ url_for('app_routes.records') }}" class="sidebar-link active">
+                <span>▤</span> Emissions Records
+            </a>
 
-            {% else %}
+            <a href="{{ url_for('app_routes.simulator') }}" class="sidebar-link">
+                <span>◈</span> Carbon Simulator
+            </a>
 
-            <tr>
-                <td colspan="7">No emission records available.</td>
-            </tr>
+            <a href="{{ url_for('app_routes.passport') }}" class="sidebar-link">
+                <span>▣</span> Carbon Passport
+            </a>
+        </nav>
 
-            {% endfor %}
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <span>✳</span>
+                <div>
+                    <strong>Carbon clarity</strong>
+                    <small>Make better decisions.</small>
+                </div>
+            </div>
 
-        </tbody>
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="sidebar-logout">
+                    ↗ &nbsp; Sign out
+                </button>
+            </form>
+        </div>
 
-    </table>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-label">WORKSPACE / EMISSIONS RECORDS</span>
+            </div>
+
+            <div class="topbar-user">
+                <span class="user-avatar">
+                    {{ session.get('user_name', 'U')[0]|upper }}
+                </span>
+                <span>{{ session.get('user_name', 'User') }}</span>
+            </div>
+        </header>
+
+        <div class="dashboard-content records-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">DATA HISTORY</span>
+                    <h1>Emissions records</h1>
+                    <p>
+                        Review your factory's monthly energy consumption
+                        and estimated operational carbon emissions.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('app_routes.data_entry') }}"
+                   class="records-add-button">
+                    <span>＋</span> Add new record
+                </a>
+            </div>
+
+            <section class="records-summary">
+                <div class="records-summary-icon">▤</div>
+                <div>
+                    <strong>Your reporting history</strong>
+                    <p>
+                        All figures below are based on the monthly
+                        information submitted to CarbonPilot.
+                    </p>
+                </div>
+            </section>
+
+            <section class="records-table-panel">
+
+                <div class="records-panel-heading">
+                    <div>
+                        <h2>Monthly reporting history</h2>
+                        <p>Energy consumption and calculated emissions</p>
+                    </div>
+
+                    <span class="records-live-label">
+                        <span></span> Your records
+                    </span>
+                </div>
+
+                <div class="records-table-wrapper">
+
+                    <table class="emissions-table">
+
+                        <thead>
+                            <tr>
+                                <th>REPORTING PERIOD</th>
+                                <th>ELECTRICITY</th>
+                                <th>DIESEL</th>
+                                <th>ESTIMATED EMISSIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in records %}
+
+                            <tr>
+                                <td>
+                                    <div class="record-period">
+                                        <strong>
+                                            {{ [
+                                            "January", "February", "March",
+                                            "April", "May", "June",
+                                            "July", "August", "September",
+                                            "October", "November", "December"
+                                            ][record.report_month - 1] }}
+                                        </strong>
+                                        <small>{{ record.report_year }}</small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="record-value">
+                                        {{ record.electricity_kwh }}
+                                    </span>
+                                    <small class="record-unit">kWh</small>
+                                </td>
+
+                                <td>
+                                    <span class="record-value">
+                                        {{ record.diesel_litres }}
+                                    </span>
+                                    <small class="record-unit">Litres</small>
+                                </td>
+
+                                <td>
+                                    <span class="record-emissions">
+                                        {{ record.total_emissions|default("Pending", true) }}
+                                    </span>
+                                    {% if record.total_emissions is not none %}
+                                    <small class="record-unit">kg CO₂e</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4">
+                                    <div class="records-empty-state">
+                                        <div class="records-empty-icon">▤</div>
+                                        <h3>No monthly records yet</h3>
+                                        <p>
+                                            Your submitted factory data will
+                                            appear here. Start by adding your
+                                            first monthly energy record.
+                                        </p>
+                                        <a href="{{ url_for('app_routes.data_entry') }}">
+                                            Add your first record ↗
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <div class="records-disclaimer">
+                <span>ⓘ</span>
+                <p>
+                    Emissions shown are calculation-based estimates using
+                    recorded electricity and on-site diesel consumption.
+                    They are not independently verified measurements.
+                </p>
+            </div>
+
+        </div>
+
+    </main>
 
 </div>
 
