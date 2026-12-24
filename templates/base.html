@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,21 +8,23 @@
     <title>{% block title %}CarbonPilot | Carbon Intelligence{% endblock %}</title>
 
     <meta name="description"
-          content="CarbonPilot helps MSME manufacturers understand, track and manage selected factory carbon emissions.">
+        content="CarbonPilot helps MSME manufacturers understand, track and manage selected factory carbon emissions.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     {% block head %}{% endblock %}
 </head>
 
 <body>
+
+    {% if not session.get('user_id') %}
 
     {% block navigation %}
     <header class="site-header">
@@ -48,10 +50,8 @@
                 </a>
             </div>
 
-            <button class="mobile-menu-button"
-                    id="mobileMenuButton"
-                    aria-label="Toggle navigation"
-                    aria-expanded="false">
+            <button class="mobile-menu-button" id="mobileMenuButton" aria-label="Toggle navigation"
+                aria-expanded="false">
                 ☰
             </button>
 
@@ -59,24 +59,150 @@
     </header>
     {% endblock %}
 
+    {% endif %}
+
+
     {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-container">
-                {% for category, message in messages %}
-                    <div class="flash-message {{ category }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash-message {{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
     {% endwith %}
 
-    <main>
-        {% block content %}{% endblock %}
+
+    {% if session.get('user_id') %}
+
+    <div class="app-layout">
+
+        <aside class="app-sidebar">
+
+            <a href="/dashboard" class="app-brand">
+                <span class="brand-mark">
+                    <i class="brand-leaf"></i>
+                </span>
+                <span>Carbon<span class="brand-light">Pilot</span></span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav">
+
+                <a href="/dashboard" class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}">
+                    <span>◫</span> Overview
+                </a>
+
+                <a href="/data-entry" class="sidebar-link {% if request.path == '/data-entry' %}active{% endif %}">
+                    <span>＋</span> Add monthly data
+                </a>
+
+                <a href="/products" class="sidebar-link {% if request.path == '/products' %}active{% endif %}">
+                    <span>▦</span> Products
+                </a>
+
+                <a href="/records" class="sidebar-link {% if request.path == '/records' %}active{% endif %}">
+                    <span>▤</span> Emission records
+                </a>
+
+                <a href="/simulator" class="sidebar-link {% if request.path == '/simulator' %}active{% endif %}">
+                    <span>◉</span> Carbon simulator
+                </a>
+
+                <a href="/passport" class="sidebar-link {% if request.path == '/passport' %}active{% endif %}">
+                    <span>◇</span> Carbon passport
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="sidebar-help">
+                    <span class="help-icon">i</span>
+                    <div>
+                        <strong>Need help?</strong>
+                        <p>Understand your carbon data.</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="/logout">
+                    <button type="submit" class="sidebar-logout">
+                        <span>↪</span> Log out
+                    </button>
+                </form>
+
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-topbar">
+
+                <div>
+                    <span class="topbar-caption">
+                        CARBON INTELLIGENCE / WORKSPACE
+                    </span>
+
+                    <h2>
+                        {% if request.path == '/dashboard' %}
+                        Dashboard
+                        {% elif request.path == '/products' %}
+                        Product Management
+                        {% elif request.path == '/data-entry' %}
+                        Add Monthly Data
+                        {% elif request.path == '/records' %}
+                        Emission Records
+                        {% elif request.path == '/simulator' %}
+                        Carbon Simulator
+                        {% elif request.path == '/passport' %}
+                        Carbon Passport
+                        {% else %}
+                        CarbonPilot Workspace
+                        {% endif %}
+                    </h2>
+                </div>
+
+                <div class="dashboard-user">
+
+                    <div class="user-avatar">
+                        {{ session.get('user_name', 'U')[0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ session.get('user_name', 'User') }}</strong>
+                        <span>Workspace account</span>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section class="dashboard-content">
+                {% block content %}{% endblock %}
+            </section>
+
+        </main>
+
+    </div>
+
+    {% else %}
+
+    <main class="public-main">
+        {% block public_content %}{% endblock %}
     </main>
+
+    {% endif %}
+
+
+    {% if not session.get('user_id') %}
 
     {% block footer %}
     <footer class="site-footer">
+
         <div class="footer-main">
 
             <div class="footer-brand">
@@ -112,11 +238,17 @@
             <span>© 2026 CarbonPilot. All rights reserved.</span>
             <span>Built for smarter manufacturing decisions.</span>
         </div>
+
     </footer>
     {% endblock %}
 
+    {% endif %}
+
+
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
     {% block scripts %}{% endblock %}
 
 </body>
+
 </html>
