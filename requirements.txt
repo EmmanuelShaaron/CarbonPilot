@@ -3,3 +3,4 @@ python-dotenv
 qrcode[pil]
 pytest
 reportlab
+gunicorn
