@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Digital Carbon Passport | CarbonPilot{% endblock %}
@@ -8,211 +7,836 @@
 
 {% block content %}
 
-<div class="app-layout">
+<div class="passport-content">
 
-    <aside class="app-sidebar">
+    <div class="page-heading">
+        <div>
+            <span class="page-eyebrow">COMPANY TRANSPARENCY</span>
+            <h1>Digital Carbon Passport</h1>
+            <p>
+                A consolidated view of your company's selected
+                operational emissions information.
+            </p>
+        </div>
 
-        <a href="{{ url_for('app_routes.dashboard') }}" class="app-brand">
-            <span class="brand-mark">C</span>
-            <span>CarbonPilot</span>
+        <div class="passport-status">
+            <span></span> Carbon overview
+        </div>
+    </div>
+
+    <!-- PDF DOWNLOAD BUTTON -->
+    <div class="passport-download-section">
+        <div class="passport-download-info">
+            <strong>Export your Carbon Passport</strong>
+            <p>Download your emissions summary as a PDF report.</p>
+        </div>
+
+        <a href="{{ url_for('app_routes.download_passport') }}" class="passport-download-button">
+            <span class="download-icon">↓</span>
+            Download Carbon Passport PDF
         </a>
+    </div>
 
-        <div class="sidebar-caption">WORKSPACE</div>
+    <!-- Carbon Passport Report -->
+    <section class="passport-hero">
 
-        <nav class="sidebar-nav">
-            <a href="{{ url_for('app_routes.dashboard') }}" class="sidebar-link">
-                <span>▦</span> Overview
-            </a>
+        <div class="passport-hero-top">
+            <div class="passport-brand">
+                <span class="passport-brand-mark">C</span>
 
-            <a href="{{ url_for('app_routes.data_entry') }}" class="sidebar-link">
-                <span>＋</span> Add Monthly Data
-            </a>
-
-            <a href="{{ url_for('app_routes.records') }}" class="sidebar-link">
-                <span>▤</span> Emissions Records
-            </a>
-
-            <a href="{{ url_for('app_routes.simulator') }}" class="sidebar-link">
-                <span>◈</span> Carbon Simulator
-            </a>
-
-            <a href="{{ url_for('app_routes.passport') }}" class="sidebar-link active">
-                <span>▣</span> Carbon Passport
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="sidebar-help">
-                <span>✳</span>
                 <div>
-                    <strong>Carbon clarity</strong>
-                    <small>Make better decisions.</small>
+                    <strong>CarbonPilot</strong>
+                    <small>DIGITAL CARBON PASSPORT</small>
                 </div>
             </div>
 
-            <form method="POST" action="{{ url_for('auth.logout') }}">
-                <button type="submit" class="sidebar-logout">
-                    ↗ &nbsp; Sign out
-                </button>
-            </form>
+            <span class="passport-document-label">
+                EMISSIONS SUMMARY
+            </span>
         </div>
 
-    </aside>
+        <div class="passport-hero-main">
 
-    <main class="dashboard-main">
-
-        <header class="dashboard-topbar">
-            <div>
-                <span class="topbar-label">WORKSPACE / CARBON PASSPORT</span>
-            </div>
-
-            <div class="topbar-user">
-                <span class="user-avatar">
-                    {{ session.get('user_name', 'U')[0]|upper }}
+            <div class="passport-hero-copy">
+                <span class="passport-overline">
+                    OPERATIONAL CARBON FOOTPRINT
                 </span>
-                <span>{{ session.get('user_name', 'User') }}</span>
-            </div>
-        </header>
 
-        <div class="dashboard-content passport-content">
+                <h2>
+                    Understand your impact.<br>
+                    Move towards better decisions.
+                </h2>
 
-            <div class="page-heading">
-                <div>
-                    <span class="page-eyebrow">COMPANY TRANSPARENCY</span>
-                    <h1>Digital Carbon Passport</h1>
-                    <p>
-                        A consolidated view of your company's selected
-                        operational emissions information.
-                    </p>
-                </div>
+                <p>
+                    A snapshot of estimated emissions calculated
+                    from your recorded factory energy consumption.
+                </p>
 
-                <div class="passport-status">
-                    <span></span> Carbon overview
+                <div class="passport-hero-tags">
+                    <span>Energy-based estimate</span>
+                    <span>Company data</span>
                 </div>
             </div>
 
-            <section class="passport-hero">
+            <div class="passport-emissions-display">
+                <span>TOTAL ESTIMATED EMISSIONS</span>
 
-                <div class="passport-hero-top">
-                    <div class="passport-brand">
-                        <span class="passport-brand-mark">C</span>
-                        <div>
-                            <strong>CarbonPilot</strong>
-                            <small>DIGITAL CARBON PASSPORT</small>
-                        </div>
-                    </div>
+                <strong>{{ total|default(0) }}</strong>
 
-                    <span class="passport-document-label">
-                        EMISSIONS SUMMARY
-                    </span>
-                </div>
+                <small>kg CO₂e</small>
 
-                <div class="passport-hero-main">
+                <div class="passport-emissions-divider"></div>
 
-                    <div class="passport-hero-copy">
-                        <span class="passport-overline">
-                            OPERATIONAL CARBON FOOTPRINT
-                        </span>
-
-                        <h2>Understand your impact.<br>
-                            Move towards better decisions.</h2>
-
-                        <p>
-                            A snapshot of estimated emissions calculated
-                            from your recorded factory energy consumption.
-                        </p>
-                    </div>
-
-                    <div class="passport-emissions-display">
-                        <span>TOTAL ESTIMATED EMISSIONS</span>
-
-                        <strong>{{ total|default(0) }}</strong>
-
-                        <small>kg CO₂e</small>
-                    </div>
-
-                </div>
-
-                <div class="passport-hero-bottom">
-                    <span>MEASURED WITH CARBONPILOT</span>
-                    <span>MEASURE · UNDERSTAND · IMPROVE</span>
-                </div>
-
-            </section>
-
-            <div class="passport-section-heading">
-                <div>
-                    <span class="page-eyebrow">ABOUT THIS PASSPORT</span>
-                    <h2>What this summary represents</h2>
-                </div>
-            </div>
-
-            <div class="passport-info-grid">
-
-                <section class="passport-info-card">
-                    <div class="passport-info-icon">ϟ</div>
-                    <h3>Energy-based emissions</h3>
-                    <p>
-                        The estimate is based on recorded electricity
-                        consumption and on-site diesel usage.
-                    </p>
-                </section>
-
-                <section class="passport-info-card">
-                    <div class="passport-info-icon">▤</div>
-                    <h3>Recorded company data</h3>
-                    <p>
-                        Information is derived from the monthly
-                        consumption data submitted through CarbonPilot.
-                    </p>
-                </section>
-
-                <section class="passport-info-card">
-                    <div class="passport-info-icon">◈</div>
-                    <h3>Decision support</h3>
-                    <p>
-                        The summary helps businesses understand their
-                        selected operational emissions and explore
-                        improvement opportunities.
-                    </p>
-                </section>
-
-            </div>
-
-            <section class="passport-transparency">
-
-                <div class="transparency-icon">ⓘ</div>
-
-                <div>
-                    <span class="page-eyebrow">IMPORTANT DISCLOSURE</span>
-
-                    <h3>Transparency and calculation methodology</h3>
-
-                    <p>
-                        This Carbon Passport presents selected operational
-                        emissions estimates calculated from company-provided
-                        electricity and diesel consumption data.
-                    </p>
-
-                    <p>
-                        The information is self-reported and
-                        calculation-based. It has not been independently
-                        audited, verified or certified by CarbonPilot
-                        or any external organisation.
-                    </p>
-                </div>
-
-            </section>
-
-            <div class="passport-footer-note">
-                <span>CARBONPILOT</span>
-                <p>Carbon clarity for better manufacturing decisions.</p>
+                <span class="passport-emissions-caption">
+                    Calculated operational footprint
+                </span>
             </div>
 
         </div>
 
-    </main>
+        <div class="passport-hero-bottom">
+            <span>MEASURED WITH CARBONPILOT</span>
+            <span>MEASURE · UNDERSTAND · IMPROVE</span>
+        </div>
+
+    </section>
+
+    <!-- REPORT OVERVIEW -->
+    <div class="passport-section-heading">
+
+        <div>
+            <span class="page-eyebrow">PASSPORT OVERVIEW</span>
+            <h2>What this summary represents</h2>
+
+            <p>
+                A transparent view of the energy-related emissions
+                information currently available in your workspace.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="passport-info-grid">
+
+        <section class="passport-info-card">
+
+            <div class="passport-info-icon electricity-icon">ϟ</div>
+
+            <span class="passport-card-label">EMISSION SOURCE</span>
+
+            <h3>Energy-based emissions</h3>
+
+            <p>
+                The estimate is based on recorded electricity
+                consumption and on-site diesel usage.
+            </p>
+
+            <div class="passport-card-bottom">
+                <span>Electricity</span>
+                <span>Diesel</span>
+            </div>
+
+        </section>
+
+        <section class="passport-info-card">
+
+            <div class="passport-info-icon records-icon">▤</div>
+
+            <span class="passport-card-label">DATA FOUNDATION</span>
+
+            <h3>Recorded company data</h3>
+
+            <p>
+                Information is derived from the monthly
+                consumption data submitted through CarbonPilot.
+            </p>
+
+            <div class="passport-card-bottom">
+                <span>Monthly records</span>
+            </div>
+
+        </section>
+
+        <section class="passport-info-card">
+
+            <div class="passport-info-icon decision-icon">◈</div>
+
+            <span class="passport-card-label">BUSINESS APPLICATION</span>
+
+            <h3>Decision support</h3>
+
+            <p>
+                The summary helps businesses understand their
+                selected operational emissions and explore
+                improvement opportunities.
+            </p>
+
+            <div class="passport-card-bottom">
+                <span>Carbon awareness</span>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- METHODOLOGY -->
+    <section class="passport-methodology">
+
+        <div class="passport-methodology-heading">
+            <div class="passport-methodology-icon">▧</div>
+
+            <div>
+                <span class="page-eyebrow">CALCULATION FRAMEWORK</span>
+                <h2>Emission methodology</h2>
+                <p>
+                    CarbonPilot uses recorded energy consumption
+                    and configured emission factors to estimate
+                    selected operational emissions.
+                </p>
+            </div>
+        </div>
+
+        <div class="passport-methodology-steps">
+
+            <div class="passport-method-step">
+                <span class="passport-step-number">01</span>
+
+                <div>
+                    <strong>Energy data input</strong>
+                    <p>
+                        Electricity usage and diesel consumption
+                        are entered as monthly company records.
+                    </p>
+                </div>
+            </div>
+
+            <div class="passport-method-step">
+                <span class="passport-step-number">02</span>
+
+                <div>
+                    <strong>Emission calculation</strong>
+                    <p>
+                        Recorded consumption is multiplied by
+                        configured emission factors to estimate
+                        the associated carbon emissions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="passport-method-step">
+                <span class="passport-step-number">03</span>
+
+                <div>
+                    <strong>Carbon summary</strong>
+                    <p>
+                        Calculated emissions are consolidated
+                        into the operational carbon overview.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TRANSPARENCY -->
+    <section class="passport-transparency">
+
+        <div class="transparency-icon">ⓘ</div>
+
+        <div>
+            <span class="page-eyebrow">IMPORTANT DISCLOSURE</span>
+
+            <h3>Transparency and calculation methodology</h3>
+
+            <p>
+                This Carbon Passport presents selected operational
+                emissions estimates calculated from company-provided
+                electricity and diesel consumption data.
+            </p>
+
+            <p>
+                The information is self-reported and
+                calculation-based. It has not been independently
+                audited, verified or certified by CarbonPilot
+                or any external organisation.
+            </p>
+
+            <div class="passport-disclosure-label">
+                <span></span>
+                ESTIMATED DATA · NOT AN OFFICIAL CARBON CERTIFICATE
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <div class="passport-footer-note">
+
+        <div class="passport-footer-brand">
+            <span class="passport-brand-mark">C</span>
+
+            <div>
+                <strong>CARBONPILOT</strong>
+                <small>CARBON INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <p>
+            Carbon clarity for better manufacturing decisions.
+        </p>
+
+    </div>
 
 </div>
+
+<style>
+    .passport-content {
+        width: 100%;
+    }
+
+    /* PDF DOWNLOAD SECTION */
+
+    .passport-download-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-top: 25px;
+        padding: 22px 25px;
+        border: 1px solid #dce9df;
+        border-radius: 16px;
+        background: #f7fbf8;
+    }
+
+    .passport-download-info strong {
+        display: block;
+        color: #234632;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .passport-download-info p {
+        margin-top: 6px;
+        color: #718078;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .passport-download-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 20px;
+        border-radius: 10px;
+        background: #176b4d;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+        white-space: nowrap;
+        transition: 0.2s ease;
+    }
+
+    .passport-download-button:hover {
+        background: #124f39;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(23, 107, 77, 0.15);
+    }
+
+    .download-icon {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    /* HERO */
+
+    .passport-hero {
+        margin-top: 28px;
+        padding: 32px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #123c32, #17664c);
+        color: #ffffff;
+        box-shadow: 0 15px 40px rgba(20, 70, 50, 0.13);
+    }
+
+    .passport-hero-top,
+    .passport-hero-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .passport-brand,
+    .passport-footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .passport-brand-mark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #d5f5df;
+        color: #17664c;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .passport-brand strong,
+    .passport-footer-brand strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 750;
+    }
+
+    .passport-brand small,
+    .passport-footer-brand small {
+        display: block;
+        margin-top: 4px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        opacity: 0.75;
+    }
+
+    .passport-document-label {
+        padding: 8px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+        color: #d5f5df;
+    }
+
+    .passport-hero-main {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        align-items: center;
+        gap: 35px;
+        padding: 42px 0;
+    }
+
+    .passport-overline {
+        font-size: 11px;
+        letter-spacing: 1.7px;
+        color: #a8e4bf;
+        font-weight: 700;
+    }
+
+    .passport-hero-copy h2 {
+        margin: 18px 0;
+        font-size: clamp(26px, 3vw, 38px);
+        line-height: 1.25;
+        letter-spacing: -1px;
+    }
+
+    .passport-hero-copy p {
+        max-width: 480px;
+        color: #d1e9db;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .passport-hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .passport-hero-tags span {
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 11px;
+        color: #e0f4e7;
+    }
+
+    .passport-emissions-display {
+        padding: 28px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .passport-emissions-display>span:first-child {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 1.3px;
+        color: #b9e5cb;
+    }
+
+    .passport-emissions-display strong {
+        display: block;
+        margin-top: 18px;
+        font-size: clamp(28px, 3vw, 42px);
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .passport-emissions-display small {
+        display: block;
+        margin-top: 5px;
+        color: #d1e9db;
+        font-size: 13px;
+    }
+
+    .passport-emissions-divider {
+        height: 1px;
+        margin: 22px 0 14px;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .passport-emissions-caption {
+        font-size: 11px;
+        color: #d1e9db;
+    }
+
+    .passport-hero-bottom {
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        color: #b9e5cb;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+    }
+
+    /* SECTION HEADING */
+
+    .passport-section-heading {
+        margin: 38px 0 20px;
+    }
+
+    .passport-section-heading h2 {
+        margin: 8px 0;
+        font-size: 24px;
+    }
+
+    .passport-section-heading p {
+        color: #718078;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    /* OVERVIEW CARDS */
+
+    .passport-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .passport-info-card {
+        padding: 25px;
+        border: 1px solid #e4ebe6;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 5px 20px rgba(20, 50, 30, 0.03);
+    }
+
+    .passport-info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        margin-bottom: 22px;
+        border-radius: 13px;
+        font-size: 23px;
+    }
+
+    .electricity-icon {
+        background: #e8f4ff;
+        color: #347fc0;
+    }
+
+    .records-icon {
+        background: #f0eaff;
+        color: #7653bb;
+    }
+
+    .decision-icon {
+        background: #e5f7ed;
+        color: #208452;
+    }
+
+    .passport-card-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #84938a;
+    }
+
+    .passport-info-card h3 {
+        margin: 10px 0;
+        font-size: 17px;
+        color: #233b2d;
+    }
+
+    .passport-info-card p {
+        min-height: 75px;
+        color: #718078;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .passport-card-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .passport-card-bottom span {
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: #f2f6f3;
+        color: #50705c;
+        font-size: 10px;
+    }
+
+    /* METHODOLOGY */
+
+    .passport-methodology {
+        margin-top: 28px;
+        padding: 28px;
+        border: 1px solid #e4ebe6;
+        border-radius: 18px;
+        background: #ffffff;
+    }
+
+    .passport-methodology-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .passport-methodology-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #e5f7ed;
+        color: #208452;
+        font-size: 23px;
+    }
+
+    .passport-methodology-heading h2 {
+        margin: 8px 0;
+        font-size: 22px;
+    }
+
+    .passport-methodology-heading p {
+        color: #718078;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .passport-methodology-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        margin-top: 28px;
+    }
+
+    .passport-method-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .passport-step-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #eff7f1;
+        color: #277b4b;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .passport-method-step strong {
+        color: #2a4433;
+        font-size: 13px;
+    }
+
+    .passport-method-step p {
+        margin-top: 8px;
+        color: #718078;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    /* TRANSPARENCY */
+
+    .passport-transparency {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        margin-top: 28px;
+        padding: 28px;
+        border: 1px solid #eadfc2;
+        border-radius: 16px;
+        background: #fffaf0;
+    }
+
+    .transparency-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #fff0cd;
+        color: #99701d;
+        font-size: 23px;
+    }
+
+    .passport-transparency h3 {
+        margin: 8px 0 14px;
+        font-size: 18px;
+        color: #5b4924;
+    }
+
+    .passport-transparency p {
+        margin-bottom: 10px;
+        color: #786844;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .passport-disclosure-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        color: #8b6b2b;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+    }
+
+    .passport-disclosure-label span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #d5a53f;
+    }
+
+    /* FOOTER */
+
+    .passport-footer-note {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-top: 32px;
+        padding: 22px 0;
+        border-top: 1px solid #e4ebe6;
+    }
+
+    .passport-footer-brand {
+        color: #284735;
+    }
+
+    .passport-footer-brand .passport-brand-mark {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+
+    .passport-footer-brand strong {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    .passport-footer-brand small {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .passport-footer-note p {
+        color: #829087;
+        font-size: 12px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 950px) {
+
+        .passport-hero-main {
+            grid-template-columns: 1fr;
+        }
+
+        .passport-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .passport-methodology-steps {
+            grid-template-columns: 1fr;
+        }
+
+        .passport-info-card p {
+            min-height: auto;
+        }
+    }
+
+    @media (max-width: 600px) {
+
+        .passport-download-section {
+            align-items: stretch;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .passport-download-button {
+            width: 100%;
+            white-space: normal;
+            box-sizing: border-box;
+        }
+
+        .passport-hero {
+            padding: 22px;
+        }
+
+        .passport-hero-top,
+        .passport-hero-bottom,
+        .passport-footer-note {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .passport-document-label {
+            align-self: flex-start;
+        }
+
+        .passport-hero-main {
+            padding: 30px 0;
+        }
+
+        .passport-emissions-display {
+            padding: 22px;
+        }
+
+        .passport-methodology,
+        .passport-transparency {
+            padding: 20px;
+        }
+
+        .passport-hero-bottom {
+            gap: 10px;
+        }
+    }
+</style>
 
 {% endblock %}

@@ -1,245 +1,884 @@
 {% extends "base.html" %}
 
 {% block title %}Dashboard | CarbonPilot{% endblock %}
-
 {% block navigation %}{% endblock %}
 {% block footer %}{% endblock %}
 
 {% block content %}
 
-<div class="app-layout">
+<style>
+    /* =========================================
+   CARBONPILOT — DASHBOARD INTELLIGENCE
+========================================= */
 
-    <!-- SIDEBAR -->
-    <aside class="app-sidebar">
+    .cp-dashboard {
+        --green: #1b7852;
+        --dark: #183c30;
+        --muted: #809087;
+        --border: #e4ece6;
 
-        <a href="/dashboard" class="app-brand">
-            <span class="brand-mark">
-                <i class="brand-leaf"></i>
-            </span>
-            <span>Carbon<span class="brand-light">Pilot</span></span>
-        </a>
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 8px 4px 35px;
+        color: #234033;
+        box-sizing: border-box;
+    }
 
-        <div class="sidebar-label">WORKSPACE</div>
+    .cp-dashboard * {
+        box-sizing: border-box;
+    }
 
-        <nav class="sidebar-nav">
-            <a href="/dashboard" class="sidebar-link active">
-                <span>◫</span> Overview
-            </a>
+    .cp-dashboard h1,
+    .cp-dashboard h2,
+    .cp-dashboard h3,
+    .cp-dashboard h4,
+    .cp-dashboard p {
+        margin-top: 0;
+    }
 
-            <a href="/data-entry" class="sidebar-link">
-                <span>＋</span> Add monthly data
-            </a>
+    .cp-dashboard a {
+        text-decoration: none;
+    }
 
-            <a href="/records" class="sidebar-link">
-                <span>▤</span> Emission records
-            </a>
+    .cp-dashboard .cp-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #62c394;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        margin-bottom: 13px;
+    }
 
-            <a href="/simulator" class="sidebar-link">
-                <span>◉</span> Carbon simulator
-            </a>
+    .cp-dashboard .cp-eyebrow::before {
+        content: "";
+        height: 2px;
+        width: 22px;
+        background: currentColor;
+    }
 
-            <a href="/passport" class="sidebar-link">
-                <span>◇</span> Carbon passport
-            </a>
-        </nav>
+    .cp-dashboard .cp-welcome {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 30px;
+        padding: 35px 37px;
+        margin-bottom: 25px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: linear-gradient(120deg, #153c2e 0%, #205740 65%, #28734e 100%);
+        box-shadow: 0 12px 28px rgba(24, 67, 45, 0.12);
+    }
 
-        <div class="sidebar-bottom">
-            <div class="sidebar-help">
-                <span class="help-icon">i</span>
-                <div>
-                    <strong>Need help?</strong>
-                    <p>Understand your carbon data.</p>
-                </div>
-            </div>
+    .cp-dashboard .cp-welcome::before {
+        content: "";
+        position: absolute;
+        right: -65px;
+        top: -110px;
+        width: 340px;
+        height: 340px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
 
-            <form method="POST" action="/logout">
-                <button type="submit" class="sidebar-logout">
-                    <span>↪</span> Log out
-                </button>
-            </form>
+    .cp-dashboard .cp-welcome::after {
+        content: "";
+        position: absolute;
+        right: 25px;
+        top: -50px;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 50%;
+    }
+
+    .cp-dashboard .cp-welcome-copy {
+        position: relative;
+        z-index: 1;
+        max-width: 680px;
+    }
+
+    .cp-dashboard .cp-welcome h1 {
+        color: #fff;
+        font-size: clamp(27px, 3vw, 37px);
+        line-height: 1.25;
+        letter-spacing: -1.2px;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .cp-dashboard .cp-welcome p {
+        color: #c5ddd0;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .cp-dashboard .cp-welcome-btn {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #fff;
+        color: #1d6947;
+        border-radius: 10px;
+        padding: 15px 20px;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+    .cp-dashboard .cp-welcome-btn:hover {
+        transform: translateY(-2px);
+        background: #eaf6ed;
+    }
+
+    .cp-dashboard .cp-welcome-btn span {
+        font-size: 19px;
+        line-height: 1;
+    }
+
+    /* Metrics */
+
+    .cp-dashboard .cp-section-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 27px 0 14px;
+    }
+
+    .cp-dashboard .cp-section-label strong {
+        font-size: 13px;
+        font-weight: 750;
+        color: #345442;
+    }
+
+    .cp-dashboard .cp-section-label small {
+        font-size: 10px;
+        color: #89988e;
+    }
+
+    .cp-dashboard .cp-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 19px;
+        margin-bottom: 27px;
+    }
+
+    .cp-dashboard .cp-metric {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        min-width: 0;
+        box-shadow: 0 5px 18px rgba(28, 66, 44, 0.035);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cp-dashboard .cp-metric:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(28, 66, 44, 0.07);
+    }
+
+    .cp-dashboard .cp-metric-primary {
+        background: linear-gradient(145deg, #eaf5ed, #f8fbf8);
+        border-color: #d9e9dc;
+    }
+
+    .cp-dashboard .cp-metric-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .cp-dashboard .cp-metric-title {
+        color: #718378;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .cp-dashboard .cp-metric-icon {
+        display: grid;
+        place-items: center;
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        background: #edf4ef;
+        color: #32825a;
+        font-size: 19px;
+    }
+
+    .cp-dashboard .cp-metric-primary .cp-metric-icon {
+        background: #d6eadb;
+        color: #216d49;
+    }
+
+    .cp-dashboard .cp-metric h2 {
+        font-size: clamp(27px, 3vw, 35px);
+        font-weight: 800;
+        letter-spacing: -1.2px;
+        color: #214533;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .cp-dashboard .cp-metric-primary h2 {
+        color: #176343;
+    }
+
+    .cp-dashboard .cp-metric-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        color: #7b8c81;
+        font-size: 11px;
+    }
+
+    .cp-dashboard .cp-metric-bottom .cp-unit {
+        font-weight: 750;
+        color: #3a7854;
+    }
+
+    .cp-dashboard .cp-metric-bottom .cp-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background: #4aa574;
+        border-radius: 50%;
+        margin-right: 5px;
+    }
+
+    /* Lower panels */
+
+    .cp-dashboard .cp-lower-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .cp-dashboard .cp-panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 26px;
+        box-shadow: 0 5px 18px rgba(28, 66, 44, 0.035);
+        min-width: 0;
+    }
+
+    .cp-dashboard .cp-panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 23px;
+    }
+
+    .cp-dashboard .cp-panel-kicker {
+        display: block;
+        font-size: 10px;
+        color: #3c9368;
+        letter-spacing: 1.5px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .cp-dashboard .cp-panel-heading h3,
+    .cp-dashboard .cp-quick-heading h3 {
+        font-size: 20px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+        color: #254534;
+        margin-bottom: 0;
+    }
+
+    .cp-dashboard .cp-view-link {
+        color: #28784e;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .cp-dashboard .cp-view-link:hover {
+        color: #145b39;
+    }
+
+    /* Activity */
+
+    .cp-dashboard .cp-activity {
+        display: flex;
+        align-items: flex-start;
+        gap: 17px;
+        padding: 20px;
+        border-radius: 13px;
+        background: #f2f8f3;
+        border: 1px solid #e0ede2;
+    }
+
+    .cp-dashboard .cp-activity-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        background: #dcefe0;
+        color: #27754c;
+        font-size: 20px;
+    }
+
+    .cp-dashboard .cp-activity strong {
+        display: block;
+        color: #315741;
+        font-size: 13px;
+        margin: 3px 0 8px;
+    }
+
+    .cp-dashboard .cp-activity p {
+        color: #74887a;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .cp-dashboard .cp-empty {
+        text-align: center;
+        padding: 32px 20px;
+        border: 1px dashed #dce7de;
+        background: #fafcfa;
+        border-radius: 13px;
+    }
+
+    .cp-dashboard .cp-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: #eaf4ec;
+        color: #36815a;
+        font-size: 22px;
+        margin: 0 auto 15px;
+    }
+
+    .cp-dashboard .cp-empty h4 {
+        font-size: 14px;
+        color: #315541;
+        margin-bottom: 8px;
+    }
+
+    .cp-dashboard .cp-empty p {
+        max-width: 400px;
+        margin: 0 auto 17px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #7e8f82;
+    }
+
+    .cp-dashboard .cp-empty-action {
+        display: inline-flex;
+        color: #28774d;
+        background: #e9f4eb;
+        padding: 11px 15px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    /* Quick actions */
+
+    .cp-dashboard .cp-quick-heading {
+        margin-bottom: 8px;
+    }
+
+    .cp-dashboard .cp-quick-description {
+        font-size: 12px;
+        color: #809087;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .cp-dashboard .cp-quick-action {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px 12px;
+        border: 1px solid transparent;
+        border-bottom-color: #edf1ed;
+        border-radius: 10px;
+        transition: background 0.2s, border 0.2s;
+    }
+
+    .cp-dashboard .cp-quick-action:last-child {
+        border-bottom-color: transparent;
+    }
+
+    .cp-dashboard .cp-quick-action:hover {
+        background: #f5faf6;
+        border-color: #e3eee5;
+    }
+
+    .cp-dashboard .cp-quick-icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #eaf4ec;
+        color: #2d7b50;
+        font-size: 19px;
+    }
+
+    .cp-dashboard .cp-quick-copy {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .cp-dashboard .cp-quick-copy strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 750;
+        color: #345441;
+        margin-bottom: 5px;
+    }
+
+    .cp-dashboard .cp-quick-copy small {
+        display: block;
+        font-size: 10px;
+        color: #87968b;
+        line-height: 1.5;
+    }
+
+    .cp-dashboard .cp-quick-arrow {
+        font-size: 15px;
+        color: #8da394;
+        flex-shrink: 0;
+    }
+
+    /* Disclosure */
+
+    .cp-dashboard .cp-disclaimer {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 17px 19px;
+        margin-top: 23px;
+        border: 1px solid #e5ece5;
+        border-radius: 12px;
+        background: #f6f9f6;
+        color: #7c8b80;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    .cp-dashboard .cp-disclaimer-icon {
+        color: #4b8c66;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .cp-dashboard .cp-footer-note {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 25px;
+        color: #95a196;
+        font-size: 10px;
+        letter-spacing: 0.6px;
+    }
+
+    .cp-dashboard .cp-footer-note strong {
+        color: #45815a;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1000px) {
+        .cp-dashboard .cp-lower-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cp-dashboard .cp-metrics {
+            gap: 13px;
+        }
+
+        .cp-dashboard .cp-metric {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .cp-dashboard .cp-welcome {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 27px 23px;
+        }
+
+        .cp-dashboard .cp-welcome-btn {
+            width: 100%;
+        }
+
+        .cp-dashboard .cp-metrics {
+            grid-template-columns: 1fr;
+        }
+
+        .cp-dashboard .cp-metric {
+            padding: 21px;
+        }
+
+        .cp-dashboard .cp-panel {
+            padding: 20px;
+        }
+
+        .cp-dashboard .cp-footer-note {
+            flex-direction: column;
+        }
+    }
+</style>
+
+
+<div class="cp-dashboard">
+
+    <!-- WELCOME HERO -->
+
+    <section class="cp-welcome">
+
+        <div class="cp-welcome-copy">
+
+            <span class="cp-eyebrow">YOUR CARBON INTELLIGENCE WORKSPACE</span>
+
+            <h1>
+                Good to see you, {{ session.get('user_name', 'there') }}.
+            </h1>
+
+            <p>
+                Understand your factory's energy consumption,
+                track operational emissions, and explore smarter
+                manufacturing decisions.
+            </p>
+
         </div>
 
-    </aside>
+        <a href="{{ url_for('app_routes.data_entry') }}" class="cp-welcome-btn">
+
+            <span>＋</span>
+            Add monthly data
+            <span>↗</span>
+
+        </a>
+
+    </section>
 
 
-    <!-- MAIN WORKSPACE -->
-    <main class="dashboard-main">
+    <!-- KEY METRICS -->
 
-        <header class="dashboard-topbar">
-            <div>
-                <span class="topbar-caption">CARBON INTELLIGENCE / OVERVIEW</span>
-                <h2>Dashboard</h2>
+    <div class="cp-section-label">
+
+        <strong>Factory carbon overview</strong>
+
+        <small>Based on your recorded company data</small>
+
+    </div>
+
+
+    <section class="cp-metrics">
+
+        <!-- TOTAL EMISSIONS -->
+
+        <article class="cp-metric cp-metric-primary">
+
+            <div class="cp-metric-top">
+
+                <span class="cp-metric-title">
+                    Total recorded emissions
+                </span>
+
+                <span class="cp-metric-icon">◉</span>
+
             </div>
 
-            <div class="dashboard-user">
-                <div class="user-avatar">
-                    {{ session.get('user_name', 'U')[0]|upper }}
-                </div>
-                <div>
-                    <strong>{{ session.get('user_name', 'User') }}</strong>
-                    <span>Workspace account</span>
-                </div>
+            <h2>
+                {{ "%.2f"|format(total_emissions|default(0)) }}
+            </h2>
+
+            <div class="cp-metric-bottom">
+
+                <span class="cp-unit">kg CO₂</span>
+
+                <span>
+                    Electricity + diesel
+                </span>
+
             </div>
-        </header>
+
+        </article>
 
 
-        <section class="dashboard-content">
+        <!-- PRODUCTS -->
 
-            <div class="dashboard-welcome">
+        <article class="cp-metric">
+
+            <div class="cp-metric-top">
+
+                <span class="cp-metric-title">
+                    Products tracked
+                </span>
+
+                <span class="cp-metric-icon">▦</span>
+
+            </div>
+
+            <h2>{{ products|default(0) }}</h2>
+
+            <div class="cp-metric-bottom">
+
+                <span>Products in your workspace</span>
+
+                <span>
+                    <span class="cp-dot"></span>
+                    Product catalogue
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <!-- REPORTING PERIODS -->
+
+        <article class="cp-metric">
+
+            <div class="cp-metric-top">
+
+                <span class="cp-metric-title">
+                    Reporting periods
+                </span>
+
+                <span class="cp-metric-icon">▤</span>
+
+            </div>
+
+            <h2>{{ emission_count|default(0) }}</h2>
+
+            <div class="cp-metric-bottom">
+
+                <span>Monthly records saved</span>
+
+                <span>
+                    <span class="cp-dot"></span>
+                    Data history
+                </span>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- LOWER DASHBOARD -->
+
+    <section class="cp-lower-grid">
+
+
+        <!-- EMISSION ACTIVITY -->
+
+        <article class="cp-panel">
+
+            <div class="cp-panel-heading">
+
                 <div>
-                    <span class="dashboard-eyebrow">YOUR WORKSPACE</span>
-                    <h1>Good to see you, {{ session.get('user_name', 'there') }}.</h1>
-                    <p>
-                        Here's an overview of your factory's recorded
-                        operational emissions.
-                    </p>
+                    <span class="cp-panel-kicker">YOUR DATA</span>
+
+                    <h3>Emission activity</h3>
                 </div>
 
-                <a href="/data-entry" class="dashboard-primary-btn">
-                    <span>＋</span> Add monthly data
+                <a href="{{ url_for('app_routes.records') }}" class="cp-view-link">
+                    View records ↗
                 </a>
+
             </div>
 
 
-            <!-- SUMMARY CARDS -->
-            <section class="metrics-grid">
+            {% if emission_count|default(0) > 0 %}
 
-                <article class="metric-card metric-highlight">
-                    <div class="metric-top">
-                        <span>Total recorded emissions</span>
-                        <span class="metric-icon">◉</span>
-                    </div>
+            <div class="cp-activity">
 
-                    <h2>{{ "%.2f"|format(total_emissions|default(0)) }}</h2>
-                    <div class="metric-bottom">
-                        <span>kg CO₂</span>
-                        <span>Electricity + diesel</span>
-                    </div>
-                </article>
+                <div class="cp-activity-icon">◉</div>
 
+                <div>
 
-                <article class="metric-card">
-                    <div class="metric-top">
-                        <span>Products tracked</span>
-                        <span class="metric-icon">▦</span>
-                    </div>
+                    <strong>Your reporting data is ready.</strong>
 
-                    <h2>{{ products|default(0) }}</h2>
-                    <div class="metric-bottom">
-                        <span>Products in your workspace</span>
-                    </div>
-                </article>
-
-
-                <article class="metric-card">
-                    <div class="metric-top">
-                        <span>Reporting periods</span>
-                        <span class="metric-icon">▤</span>
-                    </div>
-
-                    <h2>{{ emission_count|default(0) }}</h2>
-                    <div class="metric-bottom">
-                        <span>Monthly records saved</span>
-                    </div>
-                </article>
-
-            </section>
-
-
-            <!-- LOWER CONTENT -->
-            <section class="dashboard-lower">
-
-                <article class="dashboard-panel activity-panel">
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-kicker">YOUR DATA</span>
-                            <h3>Emission activity</h3>
-                        </div>
-
-                        <a href="/records" class="panel-link">View records ↗</a>
-                    </div>
-
-                    {% if emission_count|default(0) > 0 %}
-
-                        <div class="activity-summary">
-                            <div class="activity-symbol">◉</div>
-                            <div>
-                                <strong>Your reporting data is ready.</strong>
-                                <p>
-                                    You have {{ emission_count }} reporting
-                                    period(s) recorded. Open your records
-                                    to review the details.
-                                </p>
-                            </div>
-                        </div>
-
-                    {% else %}
-
-                        <div class="empty-state">
-                            <div class="empty-icon">▤</div>
-                            <h4>No emission records yet</h4>
-                            <p>
-                                Start by recording your factory's monthly
-                                electricity and diesel consumption.
-                            </p>
-                            <a href="/data-entry" class="empty-action">
-                                Record your first month ↗
-                            </a>
-                        </div>
-
-                    {% endif %}
-                </article>
-
-
-                <article class="dashboard-panel quick-panel">
-                    <span class="panel-kicker">GET STARTED</span>
-                    <h3>Explore CarbonPilot</h3>
-                    <p class="quick-description">
-                        Turn factory consumption data into useful
-                        operational insights.
+                    <p>
+                        You have {{ emission_count }} reporting
+                        period(s) recorded. Open your records
+                        to review the details.
                     </p>
 
-                    <a href="/data-entry" class="quick-action">
-                        <span class="quick-action-icon">＋</span>
-                        <span>
-                            <strong>Record factory data</strong>
-                            <small>Enter monthly energy consumption</small>
-                        </span>
-                        <span class="quick-arrow">↗</span>
-                    </a>
+                </div>
 
-                    <a href="/simulator" class="quick-action">
-                        <span class="quick-action-icon">◉</span>
-                        <span>
-                            <strong>Explore the simulator</strong>
-                            <small>Model potential energy reductions</small>
-                        </span>
-                        <span class="quick-arrow">↗</span>
-                    </a>
-
-                    <a href="/passport" class="quick-action">
-                        <span class="quick-action-icon">◇</span>
-                        <span>
-                            <strong>Digital Carbon Passport</strong>
-                            <small>Prepare a shareable carbon summary</small>
-                        </span>
-                        <span class="quick-arrow">↗</span>
-                    </a>
-
-                </article>
-
-            </section>
-
-
-            <div class="dashboard-disclaimer">
-                <span>ⓘ</span>
-                CarbonPilot provides estimates based on the operational
-                data entered by your business. Results are not independently verified.
             </div>
 
-        </section>
+            {% else %}
 
-    </main>
+            <div class="cp-empty">
+
+                <div class="cp-empty-icon">▤</div>
+
+                <h4>No emission records yet</h4>
+
+                <p>
+                    Start by recording your factory's monthly
+                    electricity and diesel consumption.
+                </p>
+
+                <a href="{{ url_for('app_routes.data_entry') }}" class="cp-empty-action">
+                    Record your first month ↗
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </article>
+
+
+        <!-- QUICK ACTIONS -->
+
+        <article class="cp-panel">
+
+            <div class="cp-quick-heading">
+
+                <span class="cp-panel-kicker">GET STARTED</span>
+
+                <h3>Explore CarbonPilot</h3>
+
+            </div>
+
+            <p class="cp-quick-description">
+                Turn factory consumption data into useful
+                operational insights.
+            </p>
+
+
+            <a href="{{ url_for('app_routes.data_entry') }}" class="cp-quick-action">
+
+                <span class="cp-quick-icon">＋</span>
+
+                <span class="cp-quick-copy">
+
+                    <strong>Record factory data</strong>
+
+                    <small>
+                        Enter monthly energy consumption
+                    </small>
+
+                </span>
+
+                <span class="cp-quick-arrow">↗</span>
+
+            </a>
+
+
+            <a href="{{ url_for('app_routes.products') }}" class="cp-quick-action">
+
+                <span class="cp-quick-icon">▦</span>
+
+                <span class="cp-quick-copy">
+
+                    <strong>Manage products</strong>
+
+                    <small>
+                        Enter production and calculate footprints
+                    </small>
+
+                </span>
+
+                <span class="cp-quick-arrow">↗</span>
+
+            </a>
+
+
+            <a href="{{ url_for('app_routes.simulator') }}" class="cp-quick-action">
+
+                <span class="cp-quick-icon">◉</span>
+
+                <span class="cp-quick-copy">
+
+                    <strong>Explore the simulator</strong>
+
+                    <small>
+                        Model potential energy reductions
+                    </small>
+
+                </span>
+
+                <span class="cp-quick-arrow">↗</span>
+
+            </a>
+
+
+            <a href="{{ url_for('app_routes.passport') }}" class="cp-quick-action">
+
+                <span class="cp-quick-icon">◇</span>
+
+                <span class="cp-quick-copy">
+
+                    <strong>Digital Carbon Passport</strong>
+
+                    <small>
+                        Prepare a shareable carbon summary
+                    </small>
+
+                </span>
+
+                <span class="cp-quick-arrow">↗</span>
+
+            </a>
+
+        </article>
+
+    </section>
+
+
+    <!-- DISCLOSURE -->
+
+    <div class="cp-disclaimer">
+
+        <span class="cp-disclaimer-icon">ⓘ</span>
+
+        <span>
+            CarbonPilot provides estimates based on the operational
+            data entered by your business. Results are calculation-based
+            and are not independently verified.
+        </span>
+
+    </div>
+
+
+    <div class="cp-footer-note">
+
+        <span>
+            <strong>CARBONPILOT</strong> / CARBON INTELLIGENCE
+        </span>
+
+        <span>
+            Measure · Understand · Improve
+        </span>
+
+    </div>
 
 </div>
 

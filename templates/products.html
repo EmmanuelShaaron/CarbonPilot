@@ -1,0 +1,915 @@
+{% extends "base.html" %}
+
+{% block title %}Product Intelligence | CarbonPilot{% endblock %}
+{% block navigation %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ==========================================
+   CARBONPILOT — PRODUCT INTELLIGENCE
+   Scoped styling. Does not alter base.html.
+========================================== */
+
+    .cp-products {
+        --cp-green: #167d59;
+        --cp-dark: #173c32;
+        --cp-text: #203b32;
+        --cp-muted: #82918a;
+        --cp-border: #e5ece7;
+        --cp-bg: #f5f8f5;
+
+        color: var(--cp-text);
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 10px 4px 35px;
+        box-sizing: border-box;
+    }
+
+    .cp-products * {
+        box-sizing: border-box;
+    }
+
+    .cp-products h1,
+    .cp-products h2,
+    .cp-products h3,
+    .cp-products p {
+        margin-top: 0;
+    }
+
+    .cp-products h1 {
+        font-size: clamp(27px, 3vw, 36px);
+        font-weight: 750;
+        letter-spacing: -1.2px;
+        color: #183b30;
+        margin-bottom: 10px;
+    }
+
+    .cp-products h2 {
+        font-size: 21px;
+        font-weight: 720;
+        letter-spacing: -0.5px;
+        color: #1c3d31;
+        margin-bottom: 7px;
+    }
+
+    .cp-products p {
+        color: #7b8b82;
+        font-size: 13.5px;
+        line-height: 1.7;
+    }
+
+    .cp-products .cp-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        color: #23815b;
+        margin-bottom: 12px;
+    }
+
+    .cp-products .cp-eyebrow::before {
+        content: "";
+        width: 20px;
+        height: 2px;
+        background: #26936a;
+        display: inline-block;
+    }
+
+    .cp-products .cp-page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .cp-products .cp-heading-copy {
+        max-width: 650px;
+    }
+
+    .cp-products .cp-heading-copy p {
+        margin-bottom: 0;
+    }
+
+    .cp-products .cp-heading-badge {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #eaf5ed;
+        border: 1px solid #d8eadc;
+        color: #286b4b;
+        padding: 13px 17px;
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+
+    .cp-products .cp-heading-badge .badge-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 9px;
+        background: #d7eadc;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .cp-products .cp-heading-badge strong {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+
+    .cp-products .cp-heading-badge small {
+        display: block;
+        font-size: 10px;
+        color: #6f927b;
+    }
+
+    .cp-products .cp-section {
+        background: #ffffff;
+        border: 1px solid var(--cp-border);
+        border-radius: 18px;
+        padding: 27px;
+        margin-bottom: 23px;
+        box-shadow: 0 5px 20px rgba(27, 63, 43, 0.035);
+    }
+
+    .cp-products .cp-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .cp-products .cp-section-title {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .cp-products .cp-icon-box {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        background: #eaf4ed;
+        color: #24784f;
+        border-radius: 12px;
+        font-size: 21px;
+    }
+
+    .cp-products .cp-section-header h2 {
+        margin-bottom: 5px;
+    }
+
+    .cp-products .cp-section-header p {
+        margin-bottom: 0;
+    }
+
+    .cp-products .cp-section-number {
+        font-size: 10px;
+        letter-spacing: 1px;
+        font-weight: 800;
+        color: #a1b0a6;
+        background: #f3f6f3;
+        padding: 8px 11px;
+        border-radius: 7px;
+    }
+
+    .cp-products .cp-form-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr auto;
+        gap: 17px;
+        align-items: end;
+    }
+
+    .cp-products .cp-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 650;
+        color: #4b6154;
+        margin-bottom: 9px;
+    }
+
+    .cp-products .cp-field input,
+    .cp-products .cp-field select {
+        display: block;
+        width: 100%;
+        height: 47px;
+        padding: 0 14px;
+        background: #fbfcfb;
+        border: 1px solid #dfe8e1;
+        border-radius: 9px;
+        font-size: 13px;
+        color: #263d31;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .cp-products .cp-field input:focus,
+    .cp-products .cp-field select:focus {
+        border-color: #4a9b72;
+        box-shadow: 0 0 0 3px rgba(50, 145, 93, 0.09);
+    }
+
+    .cp-products input::placeholder {
+        color: #a5b0a8;
+    }
+
+    .cp-products .cp-primary-btn,
+    .cp-products .cp-secondary-btn {
+        border: 0;
+        min-height: 46px;
+        border-radius: 9px;
+        padding: 0 21px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s, background 0.2s;
+        white-space: nowrap;
+    }
+
+    .cp-products .cp-primary-btn {
+        background: #1d7852;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(29, 120, 82, 0.13);
+    }
+
+    .cp-products .cp-primary-btn:hover {
+        background: #155f40;
+        transform: translateY(-1px);
+    }
+
+    .cp-products .cp-secondary-btn {
+        background: #edf4ef;
+        color: #276b49;
+        border: 1px solid #dce9df;
+    }
+
+    .cp-products .cp-secondary-btn:hover {
+        background: #dfede3;
+    }
+
+    .cp-products .cp-period-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        padding: 17px;
+        background: #f7faf7;
+        border: 1px solid #e8eee8;
+        border-radius: 12px;
+        margin-bottom: 22px;
+    }
+
+    .cp-products .cp-period-form {
+        display: flex;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .cp-products .cp-period-form .cp-field {
+        width: 210px;
+    }
+
+    .cp-products .cp-period-note {
+        font-size: 11px;
+        color: #829187;
+        padding-bottom: 12px;
+    }
+
+    .cp-products .cp-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #e7ece8;
+        border-radius: 12px;
+    }
+
+    .cp-products table {
+        width: 100%;
+        min-width: 680px;
+        border-collapse: collapse;
+        background: #fff;
+    }
+
+    .cp-products thead {
+        background: #f4f8f5;
+    }
+
+    .cp-products th {
+        padding: 15px 18px;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 800;
+        color: #718278;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid #e5ece7;
+    }
+
+    .cp-products td {
+        padding: 15px 18px;
+        font-size: 12px;
+        color: #4d6255;
+        border-bottom: 1px solid #edf1ed;
+        vertical-align: middle;
+    }
+
+    .cp-products tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .cp-products tbody tr:hover {
+        background: #fbfdfb;
+    }
+
+    .cp-products .cp-product-name {
+        font-weight: 750;
+        color: #254635;
+    }
+
+    .cp-products .cp-product-unit {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 6px;
+        background: #edf4ee;
+        color: #65816c;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .cp-products .cp-table-input {
+        width: 125px;
+        height: 39px;
+        border: 1px solid #dfe8e1;
+        border-radius: 8px;
+        padding: 0 11px;
+        background: #fbfcfb;
+        font-size: 12px;
+        color: #274535;
+        outline: none;
+    }
+
+    .cp-products .cp-table-input:focus {
+        border-color: #4a9b72;
+        box-shadow: 0 0 0 3px rgba(50, 145, 93, 0.08);
+    }
+
+    .cp-products .cp-table-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 20px;
+    }
+
+    .cp-products .cp-empty-state {
+        text-align: center;
+        padding: 36px 20px;
+        background: #f8faf8;
+        border: 1px dashed #dbe6dd;
+        border-radius: 12px;
+    }
+
+    .cp-products .cp-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 15px;
+        border-radius: 15px;
+        background: #e8f2ea;
+        color: #37805b;
+        font-size: 23px;
+    }
+
+    .cp-products .cp-empty-state h3 {
+        font-size: 15px;
+        color: #355440;
+        margin-bottom: 7px;
+    }
+
+    .cp-products .cp-empty-state p {
+        max-width: 470px;
+        margin: 0 auto;
+    }
+
+    .cp-products .cp-results-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .cp-products .cp-results-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #eaf5ed;
+        color: #29754e;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .cp-products .cp-results-label span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #36a16b;
+    }
+
+    .cp-products .cp-results-table {
+        min-width: 850px;
+    }
+
+    .cp-products .cp-emission-value {
+        font-weight: 750;
+        color: #216e49;
+        white-space: nowrap;
+    }
+
+    .cp-products .cp-method-note {
+        display: flex;
+        gap: 12px;
+        padding: 17px;
+        margin-top: 19px;
+        border: 1px solid #deeadf;
+        background: #f1f7f1;
+        border-radius: 11px;
+    }
+
+    .cp-products .cp-method-icon {
+        color: #34835a;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .cp-products .cp-method-note p {
+        margin: 0;
+        font-size: 12px;
+        color: #617a67;
+    }
+
+    .cp-products .cp-method-note strong {
+        color: #2d6545;
+    }
+
+    .cp-products .cp-bottom-note {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 8px 4px;
+        color: #8b9b8f;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    .cp-products .cp-bottom-note strong {
+        color: #397853;
+    }
+
+    @media (max-width: 900px) {
+        .cp-products .cp-form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .cp-products .cp-form-grid button {
+            grid-column: 1 / -1;
+        }
+
+        .cp-products .cp-page-heading {
+            align-items: flex-start;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .cp-products .cp-page-heading {
+            flex-direction: column;
+        }
+
+        .cp-products .cp-section {
+            padding: 19px;
+        }
+
+        .cp-products .cp-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cp-products .cp-form-grid button {
+            grid-column: auto;
+            width: 100%;
+        }
+
+        .cp-products .cp-period-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cp-products .cp-period-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cp-products .cp-period-form .cp-field {
+            width: 100%;
+        }
+
+        .cp-products .cp-period-form button {
+            width: 100%;
+        }
+
+        .cp-products .cp-section-header,
+        .cp-products .cp-results-heading {
+            flex-direction: column;
+        }
+
+        .cp-products .cp-bottom-note {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="cp-products">
+
+    <!-- PAGE INTRO -->
+
+    <div class="cp-page-heading">
+
+        <div class="cp-heading-copy">
+            <span class="cp-eyebrow">CARBON INTELLIGENCE / WORKSPACE</span>
+
+            <h1>Product Management</h1>
+
+            <p>
+                Track manufactured products, record monthly production,
+                and understand the estimated carbon footprint of each unit.
+            </p>
+        </div>
+
+        <div class="cp-heading-badge">
+            <div class="badge-icon">◈</div>
+            <div>
+                <strong>Product Intelligence</strong>
+                <small>Production · Allocation · Emissions</small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ADD PRODUCT -->
+
+    <section class="cp-section">
+
+        <div class="cp-section-header">
+
+            <div class="cp-section-title">
+                <div class="cp-icon-box">＋</div>
+
+                <div>
+                    <span class="cp-eyebrow">PRODUCT CATALOGUE</span>
+                    <h2>Add a manufactured product</h2>
+                    <p>
+                        Create a product profile to start tracking its production
+                        and estimated operational emissions.
+                    </p>
+                </div>
+            </div>
+
+            <span class="cp-section-number">01 / PRODUCT SETUP</span>
+
+        </div>
+
+        <form method="POST" action="{{ url_for('app_routes.products') }}">
+
+            <input type="hidden" name="action" value="add_product">
+
+            <div class="cp-form-grid">
+
+                <div class="cp-field">
+                    <label for="product_name">Product name</label>
+
+                    <input type="text" id="product_name" name="product_name" placeholder="e.g. Steel Component"
+                        required>
+                </div>
+
+                <div class="cp-field">
+                    <label for="unit">Production unit</label>
+
+                    <input type="text" id="unit" name="unit" placeholder="e.g. Pieces, kg, units" required>
+                </div>
+
+                <button type="submit" class="cp-primary-btn">
+                    + Add Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- MONTHLY PRODUCTION -->
+
+    <section class="cp-section">
+
+        <div class="cp-section-header">
+
+            <div class="cp-section-title">
+                <div class="cp-icon-box">▦</div>
+
+                <div>
+                    <span class="cp-eyebrow">PRODUCTION MONITORING</span>
+                    <h2>Monthly Production Data</h2>
+                    <p>
+                        Enter product output and machine hours for a selected
+                        reporting month.
+                    </p>
+                </div>
+            </div>
+
+            <span class="cp-section-number">02 / FACTORY OUTPUT</span>
+
+        </div>
+
+        {% if periods %}
+
+        <div class="cp-period-toolbar">
+
+            <form method="GET" action="{{ url_for('app_routes.products') }}" class="cp-period-form">
+
+                <div class="cp-field">
+                    <label for="period_id">Reporting period</label>
+
+                    <select id="period_id" name="period_id" required>
+
+                        {% for period in periods %}
+
+                        <option value="{{ period.id }}" {% if period.id==selected_period_id %}selected{% endif %}>
+                            {{ period.report_month }}/{{ period.report_year }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <button type="submit" class="cp-secondary-btn">
+                    Load Month →
+                </button>
+
+            </form>
+
+            <div class="cp-period-note">
+                Enter actual production figures for this period.
+            </div>
+
+        </div>
+
+        <form method="POST" action="{{ url_for('app_routes.products') }}">
+
+            <input type="hidden" name="action" value="save_production">
+
+            <input type="hidden" name="period_id" value="{{ selected_period_id }}">
+
+            {% if products %}
+
+            <div class="cp-table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit</th>
+                            <th>Production Quantity</th>
+                            <th>Machine Hours</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in products %}
+
+                        <tr>
+
+                            <td class="cp-product-name">
+                                {{ product.product_name }}
+                            </td>
+
+                            <td>
+                                <span class="cp-product-unit">
+                                    {{ product.unit }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <input class="cp-table-input" type="number" name="quantity_{{ product.product_id }}"
+                                    min="0.01" step="any" value="{{ product.production_quantity or '' }}"
+                                    placeholder="Enter quantity" required>
+                            </td>
+
+                            <td>
+                                <input class="cp-table-input" type="number" name="hours_{{ product.product_id }}"
+                                    min="0" step="any"
+                                    value="{{ product.machine_hours if product.machine_hours is not none else 0 }}"
+                                    required>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="cp-table-footer">
+                <button type="submit" class="cp-primary-btn">
+                    Save Production Data →
+                </button>
+            </div>
+
+            {% else %}
+
+            <div class="cp-empty-state">
+
+                <div class="cp-empty-icon">＋</div>
+
+                <h3>Your product catalogue is empty</h3>
+
+                <p>
+                    Add your manufactured products in the section above.
+                    Once created, they will appear here for monthly
+                    production tracking.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </form>
+
+        {% else %}
+
+        <div class="cp-empty-state">
+
+            <div class="cp-empty-icon">▤</div>
+
+            <h3>No monthly factory records available</h3>
+
+            <p>
+                Add your monthly electricity and diesel consumption data first.
+                Once a reporting period is created, you can enter production
+                quantities and machine hours here.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PRODUCT CARBON FOOTPRINT -->
+
+    <section class="cp-section">
+
+        <div class="cp-results-heading">
+
+            <div class="cp-section-title">
+                <div class="cp-icon-box">◈</div>
+
+                <div>
+                    <span class="cp-eyebrow">CARBON ACCOUNTING</span>
+                    <h2>Product Carbon Footprint</h2>
+                    <p>
+                        View estimated emissions allocated to each manufactured
+                        product based on machine-hour usage.
+                    </p>
+                </div>
+            </div>
+
+            {% if results %}
+            <span class="cp-results-label">
+                <span></span> ESTIMATED RESULTS
+            </span>
+            {% endif %}
+
+        </div>
+
+        {% if results %}
+
+        <div class="cp-table-wrap">
+
+            <table class="cp-results-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Production Quantity</th>
+                        <th>Machine Hours</th>
+                        <th>Allocation Share</th>
+                        <th>Allocated Emissions</th>
+                        <th>Emissions per Unit</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results %}
+
+                    <tr>
+
+                        <td class="cp-product-name">
+                            {{ result.product_name }}
+                        </td>
+
+                        <td>
+                            {{ result.production_quantity }} {{ result.unit }}
+                        </td>
+
+                        <td>
+                            {{ result.machine_hours }}
+                        </td>
+
+                        <td>
+                            {{ (result.allocation_ratio * 100)|round(2) }}%
+                        </td>
+
+                        <td class="cp-emission-value">
+                            {{ result.allocated_emissions }} kg CO₂
+                        </td>
+
+                        <td class="cp-emission-value">
+                            {{ result.emissions_per_unit }} kg CO₂
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="cp-method-note">
+
+            <div class="cp-method-icon">ⓘ</div>
+
+            <p>
+                <strong>Allocation methodology</strong><br>
+                Factory emissions are allocated to products according to
+                their share of total machine hours. Per-unit emissions are
+                estimated by dividing allocated emissions by production quantity.
+                These figures are calculation-based estimates.
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="cp-empty-state">
+
+            <div class="cp-empty-icon">◈</div>
+
+            <h3>Product footprint results will appear here</h3>
+
+            <p>
+                Save production records for a reporting month to calculate
+                estimated emissions allocation and carbon footprint per unit.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <div class="cp-bottom-note">
+        <span><strong>CARBONPILOT</strong> / PRODUCT INTELLIGENCE</span>
+        <span>Measure · Understand · Improve</span>
+    </div>
+
+</div>
+
+{% endblock %}
