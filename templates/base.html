@@ -95,7 +95,9 @@
                 <a href="/dashboard" class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}">
                     <span>◫</span> Overview
                 </a>
-
+                <a href="/analytics" class="sidebar-link {% if request.path == '/analytics' %}active{% endif %}">
+    <span>◈</span> Carbon Analytics
+</a>
                 <a href="/data-entry" class="sidebar-link {% if request.path == '/data-entry' %}active{% endif %}">
                     <span>＋</span> Add monthly data
                 </a>
@@ -160,6 +162,8 @@
                         Carbon Simulator
                         {% elif request.path == '/passport' %}
                         Carbon Passport
+                        {% elif request.path == '/analytics' %}
+                        Carbon Intelligence
                         {% else %}
                         CarbonPilot Workspace
                         {% endif %}

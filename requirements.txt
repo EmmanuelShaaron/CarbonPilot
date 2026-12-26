@@ -4,3 +4,5 @@ qrcode[pil]
 pytest
 reportlab
 gunicorn
+pandas
+plotly

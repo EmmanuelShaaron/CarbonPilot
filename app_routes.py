@@ -16,6 +16,25 @@ from flask import (
 from database import get_db_connection
 from auth_routes import login_required
 from calculations import calculate_emissions, allocate_product_emissions
+import pandas as pd
+
+from analytics_dashboard.analytics import (
+    prepare_product_allocations,
+    monthly_summary,
+    source_summary,
+    product_summary,
+    reduction_scenarios,
+    build_insights
+)
+
+from analytics_dashboard.charts import (
+    emissions_trend,
+    consumption_chart,
+    source_donut,
+    source_stacked,
+    product_bar,
+    scenario_bar
+)
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -1371,3 +1390,196 @@ def download_passport():
         download_name="CarbonPilot_Carbon_Passport.pdf",
         mimetype="application/pdf"
     )
+
+
+# =========================================================
+# CARBON ANALYTICS
+# Integrated analytics feature inside the existing Flask app
+# =========================================================
+
+@app_bp.route("/analytics", methods=["GET", "POST"])
+@login_required
+def analytics():
+
+    user_id = session["user_id"]
+    connection = get_db_connection()
+
+    try:
+        # 1. Identify the logged-in user's company
+        company = connection.execute(
+            "SELECT id, company_name FROM companies WHERE user_id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not company:
+            return redirect(url_for("app_routes.setup"))
+
+        company_id = company["id"]
+
+        # 2. Read only this company's reporting periods
+        period_rows = connection.execute(
+            """
+            SELECT
+                id AS reporting_period_id,
+                report_month,
+                report_year,
+                electricity_kwh,
+                diesel_litres,
+                electricity_factor,
+                diesel_factor,
+                electricity_kwh * electricity_factor
+                    AS electricity_emissions_kg,
+                diesel_litres * diesel_factor
+                    AS diesel_emissions_kg,
+                (
+                    electricity_kwh * electricity_factor
+                    + diesel_litres * diesel_factor
+                ) AS total_emissions_kg
+            FROM reporting_periods
+            WHERE company_id = ?
+            ORDER BY report_year, report_month
+            """,
+            (company_id,)
+        ).fetchall()
+
+        periods = pd.DataFrame([dict(row) for row in period_rows])
+
+        # 3. Read product records belonging to this company
+        product_rows = connection.execute(
+            """
+            SELECT
+                p.id AS product_id,
+                p.product_name,
+                p.unit,
+                pr.reporting_period_id,
+                rp.report_year,
+                rp.report_month,
+                pr.production_quantity,
+                pr.machine_hours,
+                (
+                    rp.electricity_kwh * rp.electricity_factor
+                    + rp.diesel_litres * rp.diesel_factor
+                ) AS period_emissions_kg
+            FROM products p
+            JOIN product_records pr
+                ON pr.product_id = p.id
+            JOIN reporting_periods rp
+                ON rp.id = pr.reporting_period_id
+            WHERE p.company_id = ?
+              AND rp.company_id = ?
+            ORDER BY rp.report_year, rp.report_month
+            """,
+            (company_id, company_id)
+        ).fetchall()
+
+        product_rows = pd.DataFrame(
+            [dict(row) for row in product_rows]
+        )
+
+        # 4. Prepare analytics
+        allocations = prepare_product_allocations(product_rows)
+        monthly = monthly_summary(periods)
+        sources = source_summary(periods)
+        products = product_summary(allocations)
+
+        # 5. User-controlled reduction scenarios
+        try:
+            electricity_pct = float(
+                request.values.get("electricity_pct", 10)
+            )
+            diesel_pct = float(
+                request.values.get("diesel_pct", 10)
+            )
+
+            if not 0 <= electricity_pct <= 100:
+                raise ValueError()
+
+            if not 0 <= diesel_pct <= 100:
+                raise ValueError()
+
+        except (ValueError, TypeError):
+            electricity_pct = 10
+            diesel_pct = 10
+
+            flash(
+                "Please enter reduction values between 0 and 100.",
+                "error"
+            )
+
+        scenarios = reduction_scenarios(
+            periods,
+            electricity_pct,
+            diesel_pct
+        )
+
+        insights = build_insights(periods, allocations)
+
+        # 6. Create interactive Plotly charts
+        chart_functions = {
+            "trend_chart": emissions_trend(monthly),
+            "electricity_chart": consumption_chart(
+                monthly,
+                "electricity_kwh",
+                "Monthly electricity consumption",
+                "kWh"
+            ),
+            "diesel_chart": consumption_chart(
+                monthly,
+                "diesel_litres",
+                "Monthly diesel consumption",
+                "Litres"
+            ),
+            "source_chart": source_donut(sources),
+            "stacked_chart": source_stacked(monthly),
+            "product_chart": product_bar(products),
+            "scenario_chart": scenario_bar(scenarios)
+        }
+
+        charts = {}
+
+        for name, figure in chart_functions.items():
+            charts[name] = (
+                figure.to_html(
+                    full_html=False,
+                    include_plotlyjs="cdn",
+                    config={"responsive": True}
+                )
+                if figure is not None else None
+            )
+
+        # 7. Summary metrics
+        total_emissions = (
+            float(periods["total_emissions_kg"].sum())
+            if not periods.empty else 0
+        )
+
+        electricity_emissions = (
+            float(periods["electricity_emissions_kg"].sum())
+            if not periods.empty else 0
+        )
+
+        diesel_emissions = (
+            float(periods["diesel_emissions_kg"].sum())
+            if not periods.empty else 0
+        )
+
+        return render_template(
+            "analytics.html",
+            company_name=company["company_name"],
+            total_emissions=round(total_emissions, 2),
+            electricity_emissions=round(electricity_emissions, 2),
+            diesel_emissions=round(diesel_emissions, 2),
+            reporting_count=len(periods),
+            product_count=len(products),
+            monthly=monthly.to_dict("records"),
+            sources=sources.to_dict("records"),
+            products=products.to_dict("records"),
+            scenarios=scenarios.to_dict("records"),
+            insights=insights,
+            charts=charts,
+            electricity_pct=electricity_pct,
+            diesel_pct=diesel_pct
+        )
+
+    finally:
+        connection.close()

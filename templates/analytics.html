@@ -1,0 +1,322 @@
+
+{% extends "base.html" %}
+
+{% block title %}Carbon Analytics | CarbonPilot{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+.analytics-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.analytics-heading h1 {
+    font-family: 'Manrope', sans-serif;
+    color: #244d3d;
+    margin-bottom: 6px;
+}
+.analytics-heading p {
+    color: #718078;
+}
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.analytics-card, .analytics-panel {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 14px;
+    padding: 22px;
+}
+.analytics-card span {
+    color: #78877e;
+    font-size: 13px;
+}
+.analytics-card h2 {
+    color: #244d3d;
+    font-size: 27px;
+    margin: 10px 0 0;
+}
+.analytics-panel h3 {
+    color: #294b3c;
+    margin-bottom: 14px;
+}
+.analytics-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+.analytics-chart {
+    min-width: 0;
+    overflow: hidden;
+}
+.analytics-chart-wide {
+    grid-column: 1 / -1;
+}
+.analytics-insights {
+    display: grid;
+    gap: 12px;
+}
+.analytics-insight {
+    background: #f3f7f3;
+    border-left: 4px solid #39815f;
+    padding: 15px;
+    border-radius: 8px;
+    color: #40594b;
+}
+.analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.analytics-table th, .analytics-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0ed;
+}
+.analytics-table th {
+    color: #718078;
+    font-size: 12px;
+}
+.analytics-simulator {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: end;
+}
+.analytics-simulator label {
+    display: block;
+    color: #64736a;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+.analytics-simulator input {
+    padding: 11px;
+    border: 1px solid #dce5dd;
+    border-radius: 8px;
+    width: 150px;
+}
+.analytics-simulator button {
+    background: #245b43;
+    color: white;
+    border: 0;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.analytics-empty {
+    color: #718078;
+    padding: 20px 0;
+}
+@media(max-width: 850px) {
+    .analytics-grid { grid-template-columns: 1fr; }
+    .analytics-charts { grid-template-columns: 1fr; }
+    .analytics-chart-wide { grid-column: auto; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-page">
+
+    <div class="analytics-heading">
+        <h1>Carbon Intelligence</h1>
+        <p>
+            Sustainability analytics for {{ company_name }}.
+            Understand your emissions and identify opportunities to reduce them.
+        </p>
+    </div>
+
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+            <span>Total estimated emissions</span>
+            <h2>{{ "{:,.2f}".format(total_emissions) }}</h2>
+            <small>kg CO₂e</small>
+        </div>
+
+        <div class="analytics-card">
+            <span>Electricity emissions</span>
+            <h2>{{ "{:,.2f}".format(electricity_emissions) }}</h2>
+            <small>kg CO₂e</small>
+        </div>
+
+        <div class="analytics-card">
+            <span>Diesel emissions</span>
+            <h2>{{ "{:,.2f}".format(diesel_emissions) }}</h2>
+            <small>kg CO₂e</small>
+        </div>
+
+        <div class="analytics-card">
+            <span>Reporting periods</span>
+            <h2>{{ reporting_count }}</h2>
+            <small>Recorded months</small>
+        </div>
+
+        <div class="analytics-card">
+            <span>Products analysed</span>
+            <h2>{{ product_count }}</h2>
+            <small>With valid production allocations</small>
+        </div>
+
+    </div>
+
+    <section class="analytics-panel">
+        <h3>Monthly emissions trend</h3>
+        {% if charts.trend_chart %}
+            <div class="analytics-chart">{{ charts.trend_chart | safe }}</div>
+        {% else %}
+            <p class="analytics-empty">Add monthly factory records to see your emissions trend.</p>
+        {% endif %}
+    </section>
+
+    <div class="analytics-charts">
+
+        <section class="analytics-panel">
+            <h3>Emission source analysis</h3>
+            {% if charts.source_chart %}
+                <div class="analytics-chart">{{ charts.source_chart | safe }}</div>
+            {% else %}
+                <p class="analytics-empty">No emission data available.</p>
+            {% endif %}
+        </section>
+
+        <section class="analytics-panel">
+            <h3>Electricity vs diesel</h3>
+            {% if charts.stacked_chart %}
+                <div class="analytics-chart">{{ charts.stacked_chart | safe }}</div>
+            {% else %}
+                <p class="analytics-empty">No monthly source data available.</p>
+            {% endif %}
+        </section>
+
+        <section class="analytics-panel">
+            <h3>Electricity consumption</h3>
+            {% if charts.electricity_chart %}
+                <div class="analytics-chart">{{ charts.electricity_chart | safe }}</div>
+            {% else %}
+                <p class="analytics-empty">No electricity data available.</p>
+            {% endif %}
+        </section>
+
+        <section class="analytics-panel">
+            <h3>Diesel consumption</h3>
+            {% if charts.diesel_chart %}
+                <div class="analytics-chart">{{ charts.diesel_chart | safe }}</div>
+            {% else %}
+                <p class="analytics-empty">No diesel data available.</p>
+            {% endif %}
+        </section>
+
+    </div>
+
+    <section class="analytics-panel">
+        <h3>Product carbon footprint</h3>
+        {% if charts.product_chart %}
+            <div class="analytics-chart">{{ charts.product_chart | safe }}</div>
+        {% else %}
+            <p class="analytics-empty">
+                Add products and production records with machine hours
+                to generate product-level emissions.
+            </p>
+        {% endif %}
+
+        {% if products %}
+        <div style="overflow-x:auto; margin-top:20px;">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Production quantity</th>
+                        <th>Allocated emissions</th>
+                        <th>Emissions per unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.product_name }}</td>
+                        <td>{{ "{:,.2f}".format(product.production_quantity) }} {{ product.unit }}</td>
+                        <td>{{ "{:,.2f}".format(product.allocated_emissions_kg) }} kg</td>
+                        <td>{{ "{:,.4f}".format(product.emissions_per_unit_kg) }} kg</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="analytics-panel">
+        <h3>Carbon reduction scenarios</h3>
+        <p>Explore hypothetical reductions without changing your saved records.</p>
+
+        <form method="POST" class="analytics-simulator">
+            <div>
+                <label>Electricity reduction (%)</label>
+                <input type="number" name="electricity_pct"
+                    min="0" max="100" step="1"
+                    value="{{ electricity_pct }}" required>
+            </div>
+
+            <div>
+                <label>Diesel reduction (%)</label>
+                <input type="number" name="diesel_pct"
+                    min="0" max="100" step="1"
+                    value="{{ diesel_pct }}" required>
+            </div>
+
+            <button type="submit">Calculate scenarios</button>
+        </form>
+
+        {% if charts.scenario_chart %}
+            <div class="analytics-chart" style="margin-top:20px;">
+                {{ charts.scenario_chart | safe }}
+            </div>
+        {% endif %}
+
+        <div style="overflow-x:auto;">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Projected emissions</th>
+                        <th>Potential savings</th>
+                        <th>Reduction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scenario in scenarios %}
+                    <tr>
+                        <td>{{ scenario.scenario }}</td>
+                        <td>{{ "{:,.2f}".format(scenario.projected_emissions_kg) }} kg</td>
+                        <td>{{ "{:,.2f}".format(scenario.potential_savings_kg) }} kg</td>
+                        <td>{{ "{:.2f}".format(scenario.reduction_pct) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="analytics-panel">
+        <h3>AI-style sustainability insights</h3>
+        <p>Automated observations generated from your recorded factory data.</p>
+
+        <div class="analytics-insights">
+            {% for insight in insights %}
+            <div class="analytics-insight">{{ insight }}</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <p style="font-size:12px;color:#7b877f;">
+        All figures are estimates based on recorded electricity and diesel
+        consumption and the emission factors stored in CarbonPilot.
+        Product emissions are allocated using machine-hour proportions.
+        These calculations are not independently verified or certified.
+    </p>
+
+</div>
+{% endblock %}
