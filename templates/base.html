@@ -75,7 +75,7 @@
     {% endwith %}
 
 
-    {% if session.get('user_id') %}
+    {% if session.get('user_id') and request.path != '/setup' %}
 
     <div class="app-layout">
 
@@ -195,7 +195,7 @@
 
     {% else %}
 
-    <main class="public-main">
+    <main class="{% if request.path == '/setup' %}setup-main{% else %}public-main{% endif %}"></main>
         {% block public_content %}{% endblock %}
     </main>
 

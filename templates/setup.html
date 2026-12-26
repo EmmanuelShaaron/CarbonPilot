@@ -3,51 +3,52 @@
 
 {% block title %}Company Setup | CarbonPilot{% endblock %}
 
-{% block content %}
+{% block public_content %}
 
-<section class="form-container">
+<section class="setup-container">
 
-    <h1>Set Up Your Company</h1>
+    <div class="setup-card">
 
-    <p>Tell us a little about your manufacturing business.</p>
+        <div class="setup-brand">
+            <span class="brand-mark">
+                <i class="brand-leaf"></i>
+            </span>
+            Carbon<span class="brand-light">Pilot</span>
+        </div>
 
-    <form method="POST" action="{{ url_for('app_routes.setup') }}">
+        <span class="setup-eyebrow">YOUR WORKSPACE · STEP 1 OF 1</span>
 
-        <label>Company Name</label>
-        <input
-            type="text"
-            name="company_name"
-            placeholder="Enter company name"
-            required
-        >
+        <h1>Set up your company</h1>
 
-        <label>Industry</label>
-        <input
-            type="text"
-            name="industry"
-            placeholder="e.g. Textiles, Food Processing, Engineering"
-            required
-        >
+        <p>Tell us a little about your manufacturing business to get your carbon intelligence workspace ready.</p>
 
-        <label>City</label>
-        <input
-            type="text"
-            name="city"
-            placeholder="Enter city"
-            required
-        >
+        <form method="POST" action="{{ url_for('app_routes.setup') }}">
 
-        <label>State</label>
-        <input
-            type="text"
-            name="state"
-            placeholder="Enter state"
-            required
-        >
+            <label>Company Name</label>
+            <input type="text" name="company_name"
+                   placeholder="Enter company name" required>
 
-        <button type="submit">Save Company Details</button>
+            <label>Industry</label>
+            <input type="text" name="industry"
+                   placeholder="e.g. Textiles, Food Processing, Engineering" required>
 
-    </form>
+            <label>City</label>
+            <input type="text" name="city"
+                   placeholder="Enter city" required>
+
+            <label>State</label>
+            <input type="text" name="state"
+                   placeholder="Enter state" required>
+
+            <button type="submit">Create my workspace →</button>
+
+        </form>
+
+        <div class="setup-note">
+            Your company profile helps organise your emissions data.
+        </div>
+
+    </div>
 
 </section>
 

@@ -3556,3 +3556,131 @@ img {
     }
 }
 
+
+/* =================================
+   COMPANY SETUP — ONBOARDING
+================================= */
+
+.setup-main {
+    min-height: auto !important;
+    height: auto !important;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 25px 20px 40px !important;
+    margin: 0 !important;
+    background: #f5f3eb;
+    box-sizing: border-box;
+}
+
+.setup-container {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.setup-card {
+    background: #fffefa;
+    padding: 44px;
+    border: 1px solid #e8e5d9;
+    border-radius: 18px;
+    box-shadow: 0 16px 50px rgba(39, 55, 37, 0.08);
+}
+
+.setup-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #183d2b;
+    font-family: 'Manrope', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 38px;
+}
+
+.setup-eyebrow {
+    color: #63806a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.setup-card h1 {
+    color: #203b2c;
+    font-family: 'Manrope', sans-serif;
+    font-size: 29px;
+    margin: 13px 0 9px;
+}
+
+.setup-card > p {
+    color: #77776e;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 27px;
+}
+
+.setup-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.setup-card label {
+    color: #344b39;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 7px;
+}
+
+.setup-card input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #deded2;
+    border-radius: 8px;
+    background: #fff;
+    color: #26392c;
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.setup-card input:focus {
+    outline: none;
+    border-color: #547b5c;
+    box-shadow: 0 0 0 3px rgba(84, 123, 92, 0.12);
+}
+
+.setup-card button {
+    margin-top: 17px;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #214b35;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.setup-card button:hover {
+    background: #173b29;
+}
+
+.setup-note {
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid #ece9df;
+    color: #858477;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .setup-card {
+        padding: 28px 22px;
+    }
+
+    .setup-card h1 {
+        font-size: 25px;
+    }
+}
